@@ -1,36 +1,35 @@
-
-#%%
+# %%
 x = np.arange(10)
 # https://people.duke.edu/~ccc14/sta-663/Optimization_Bakeoff.html#distance-between-scalars
 x
 # array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
 x[:, np.newaxis].shape
 x[:, np.newaxis]
-x[:, None].shape  #新增維度
+x[:, None].shape  # 新增維度
 x[:, None]
 x.shape
 
 x[:, None] - x
 
 b = np.array([[1, 2, 3, 4, 5, 6]])
-c = np.array([1, 2, 3, 4, 5, 6]) # 一維陣列六個元素
+c = np.array([1, 2, 3, 4, 5, 6])  # 一維陣列六個元素
 b.shape
 c.shape
-#%%
+# %%
 # 歐基理德距離速解，一樣新增維度 bordcast
-x = np.arange(10).reshape(5,2)
+x = np.arange(10).reshape(5, 2)
 x
 delta = x[:, None, :] - x
 
 delta
 # summ =-1 相當於 axis =2 即第二個維度（總共有三個）
 pdist = np.sqrt((delta**2).sum(-1))
-#%% 來做第二提
+# %% 來做第二提
 
 pdist
-#%%
+# %%
 
-#%%
+# %%
 data = [
     ["id", "性別", "科別", "癌症級數", "是否手術"],
     ["01", "男", "小兒血液腫瘤科", 1, "否"],
@@ -57,17 +56,14 @@ X
 dist = (X[:, None, :] != X[None, :, :]).sum(axis=2)
 # 變成  (7, 7)  表格
 
-dist_df = pd.DataFrame(
-    dist,
-    index=df.index,
-    columns=df.index
-)
+dist_df = pd.DataFrame(dist, index=df.index, columns=df.index)
 
 print(dist_df)
 
-#%%
+# %%
 from math import log
-# 找出冗餘維度，可以拿資訊量是 0 或 1 的就是
+# 找出冗餘維度，可以拿掉資訊量比較低的
+
 
 def infor_mea(column):
     # 計算每個類別的機率
@@ -82,7 +78,8 @@ def infor_mea(column):
         entropy -= p * log(p, 2)
 
     return entropy
+
+
 entropy = df.apply(infor_mea)
 
 print(entropy)
-
