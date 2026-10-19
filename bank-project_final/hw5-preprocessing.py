@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn import feature_selection as fs
+from sklearn.manifold import TSNE
 from sklearn import preprocessing as pp
 
 
@@ -112,7 +113,8 @@ plt.xticks(rotation=45)
 plt.show()
 
 # %% 8. 特徵選擇
-selector = fs.SelectKBest(fs.f_classif, k=3)
+# 原本有 10 個屬性，刪到只剩 9 個屬性
+selector = fs.SelectKBest(fs.f_classif, k=9)
 selector.fit(numeric_bank_data, bank_data["y"])
 feature_pvalues = pd.Series(
     selector.pvalues_,
@@ -120,3 +122,55 @@ feature_pvalues = pd.Series(
     name="p_value",
 )
 feature_pvalues
+
+selected_features = selector.get_feature_names_out(numeric_bank_data.columns)
+removed_features = [
+    column for column in numeric_bank_data.columns if column not in selected_features
+]
+print("刪除的屬性：", removed_features)
+
+# %% 9. t-SNE
+
+
+print("銀行資料形狀：", numeric_bank_data.shape)
+print("選取的特徵：", selected_features)
+print("t-SNE 輸入形狀：", demo_selected_numeric.shape)
+print("是否有缺失值：", demo_selected_numeric.isna().sum().sum())
+print("y 類別分布：")
+print(bank_data.loc[demo_selected_numeric.index, "y"].value_counts())
+
+# %%
+# 使用標準化後且通過特徵選擇的 demo 資料降到二維，方便觀察 y 的分群情形。
+demo_selected_numeric = demo_numeric_bank_data_standardized[selected_features]
+tsne = TSNE(
+    n_components=2,
+    perplexity=30,
+    init="pca",
+    learning_rate="auto",
+    random_state=RANDOM_STATE,
+)
+demo_tsne_values = tsne.fit_transform(demo_selected_numeric)
+demo_tsne = pd.DataFrame(
+    demo_tsne_values,
+    columns=["tsne_1", "tsne_2"],
+    index=demo_selected_numeric.index,
+)
+demo_tsne["y"] = bank_data.loc[demo_tsne.index, "y"]
+
+plt.figure(figsize=(8, 6))
+for label, group in demo_tsne.groupby("y"):
+    plt.scatter(
+        group["tsne_1"],
+        group["tsne_2"],
+        label=str(label),
+        alpha=0.7,
+    )
+plt.xlabel("t-SNE 1")
+plt.ylabel("t-SNE 2")
+plt.title("t-SNE of selected numeric features")
+plt.legend(title="y")
+plt.show()
+# 其實顯著性都很高也可以不刪除
+
+
+# %%
