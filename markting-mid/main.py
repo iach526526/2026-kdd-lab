@@ -13,6 +13,7 @@ from preprocessing import (
     drop_q4_q5_anomaly,
     encode_data,
     load_data,
+    split_options,
     unify_multi_select_text,
 )
 
@@ -348,3 +349,142 @@ for label, (ctab, prop) in [
     print(ctab)
     print(f"\n{label}：Q9 × Q17 列百分比")
     print(prop.round(1))
+
+# %%
+# Q10 × Q17：活動困難與平台使用意願的分組橫條圖
+#
+# 對每個 Q10 實質困難選項，比較「選了此困難」與「沒選此困難」的人
+# 在 Q17 表達高意願（願意／非常願意）的比例，觀察哪種困難最能區分
+# 高意願使用者。
+
+# %%
+q10_col = "您在安排或參與活動時曾遇過哪些問題？（可複選）"
+q17_col = "若有一個平台能讓您尋找或發布各類實體活動，並協助補足活動所需人數，您的使用意願為何？"
+q17_high = {"願意", "非常願意"}
+
+
+def plot_q10_q17_grouped(data, title, filename):
+    frame = data.copy()
+
+    # 收集實質困難選項，排除「沒有遇到困難」
+    options = sorted(
+        {
+            opt
+            for answer in frame[q10_col].dropna()
+            for opt in split_options(answer)
+            if opt != "沒有遇到困難"
+        }
+    )
+
+    rows = []
+    for option in options:
+        selected_mask = frame[q10_col].apply(
+            lambda x: option in split_options(x) if pd.notna(x) else False
+        )
+        selected = frame[selected_mask]
+        not_selected = frame[~selected_mask]
+
+        selected_high = selected[q17_col].isin(q17_high).mean() * 100
+        not_selected_high = not_selected[q17_col].isin(q17_high).mean() * 100
+
+        rows.append(
+            {
+                "困難": option,
+                "選了此困難": selected_high,
+                "沒選此困難": not_selected_high,
+                "差異": selected_high - not_selected_high,
+                "選了人數": len(selected),
+            }
+        )
+
+    plot_df = pd.DataFrame(rows).sort_values("選了人數", ascending=True)
+    y_labels = [
+        "{} (n={})".format(row["困難"], int(row["選了人數"]))
+        for _, row in plot_df.iterrows()
+    ]
+
+    fig, ax = plt.subplots(figsize=(14, 10))
+    y = np.arange(len(plot_df))
+    height = 0.35
+
+    bars1 = ax.barh(
+        y - height / 2,
+        plot_df["選了此困難"],
+        height,
+        label="選了此困難",
+        color="steelblue",
+    )
+    bars2 = ax.barh(
+        y + height / 2,
+        plot_df["沒選此困難"],
+        height,
+        label="沒選此困難",
+        color="darkorange",
+    )
+
+    ax.set_yticks(y)
+    ax.set_yticklabels(y_labels, fontsize=16)
+    ax.tick_params(axis="x", labelsize=16)
+    ax.set_xlabel("Q17 高意願比例 (%)", fontsize=18)
+    ax.set_title(title, fontsize=20, pad=20)
+    ax.legend(fontsize=16, loc="lower right")
+    ax.set_xlim(0, 110)
+
+    for bar in bars1:
+        width = bar.get_width()
+        ax.text(
+            width + 1,
+            bar.get_y() + bar.get_height() / 2,
+            f"{width:.1f}%",
+            va="center",
+            ha="left",
+            fontsize=12,
+        )
+    for bar in bars2:
+        width = bar.get_width()
+        ax.text(
+            width + 1,
+            bar.get_y() + bar.get_height() / 2,
+            f"{width:.1f}%",
+            va="center",
+            ha="left",
+            fontsize=12,
+        )
+
+    plt.tight_layout(pad=3.0)
+    plt.savefig(filename, dpi=150)
+    plt.show()
+    return plot_df
+
+
+full_q10_q17 = plot_q10_q17_grouped(
+    clean_data,
+    "全資料：Q10 活動困難 × Q17 平台使用意願",
+    "q10_q17_grouped_full.png",
+)
+balanced_q10_q17 = plot_q10_q17_grouped(
+    balanced_gender_data,
+    "性別平衡樣本：Q10 活動困難 × Q17 平台使用意願",
+    "q10_q17_grouped_balanced.png",
+)
+
+for label, result_df in [
+    ("全資料", full_q10_q17),
+    ("性別平衡樣本", balanced_q10_q17),
+]:
+    print(f"\n{label}：Q10 困難對 Q17 高意願的區分度")
+    print(result_df.sort_values("差異", ascending=False).round(1))
+    top_diff = result_df.loc[result_df["差異"].idxmax()]
+    print(
+        f"最能區分高意願使用者的困難：「{top_diff['困難']}」"
+        f"（選了：{top_diff['選了此困難']:.1f}% vs 沒選：{top_diff['沒選此困難']:.1f}%"
+        f"，差異 +{top_diff['差異']:.1f}pp，n={int(top_diff['選了人數'])}）"
+    )
+    reliable = result_df[result_df["選了人數"] >= 10].sort_values("差異", ascending=False)
+    if not reliable.empty:
+        top_reliable = reliable.iloc[0]
+        print(
+            f"樣本數 ≥10 中最能區分的困難：「{top_reliable['困難']}」"
+            f"（選了：{top_reliable['選了此困難']:.1f}% vs 沒選：{top_reliable['沒選此困難']:.1f}%"
+            f"，差異 +{top_reliable['差異']:.1f}pp，n={int(top_reliable['選了人數'])}）"
+        )
