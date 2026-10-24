@@ -9,6 +9,7 @@ from preprocessing import (
     build_multi_select_long,
     clean_basic,
     create_balanced_gender_sample,
+    drop_q4_q5_anomaly,
     encode_data,
     load_data,
     unify_multi_select_text,
@@ -29,6 +30,7 @@ sample_data.shape
 
 # %%
 clean_data, timestamp_col, student_col = clean_basic(sample_data)
+clean_data = drop_q4_q5_anomaly(clean_data)
 
 print(f"原始資料：{sample_data.shape[0]} 筆、{sample_data.shape[1]} 欄")
 print(f"分析資料：{clean_data.shape[0]} 筆、{clean_data.shape[1]} 欄")
@@ -103,7 +105,12 @@ encoded_preview
 # %%
 import matplotlib.pyplot as plt
 
-plt.rcParams["font.sans-serif"] = ["Arial Unicode MS", "PingFang TC", "Heiti TC", "SimHei"]
+plt.rcParams["font.sans-serif"] = [
+    "Arial Unicode MS",
+    "PingFang TC",
+    "Heiti TC",
+    "SimHei",
+]
 plt.rcParams["axes.unicode_minus"] = False
 
 q13_col = "如果有隨機的陌生同性和您同行，您的接受度為？"
@@ -113,15 +120,15 @@ q13_order = ["非常不願意", "不願意", "普通", "願意", "非常願意"]
 q17_order = ["完全不願意", "不太願意", "普通", "願意", "非常願意"]
 
 # 從 category_codebook 建立 encoded code -> 正確有序分數 的映射
-q13_codebook = category_codebook[category_codebook["field"] == q13_col].set_index("code")["text"]
-q17_codebook = category_codebook[category_codebook["field"] == q17_col].set_index("code")["text"]
+q13_codebook = category_codebook[category_codebook["field"] == q13_col].set_index(
+    "code"
+)["text"]
+q17_codebook = category_codebook[category_codebook["field"] == q17_col].set_index(
+    "code"
+)["text"]
 
-q13_score_map = {
-    code: q13_order.index(text) + 1 for code, text in q13_codebook.items()
-}
-q17_score_map = {
-    code: q17_order.index(text) + 1 for code, text in q17_codebook.items()
-}
+q13_score_map = {code: q13_order.index(text) + 1 for code, text in q13_codebook.items()}
+q17_score_map = {code: q17_order.index(text) + 1 for code, text in q17_codebook.items()}
 
 # Q18 非疑慮選項的編碼（從 codebook 的 Q18 區段取得）
 q18_none_codes = set(
@@ -145,9 +152,8 @@ plot_frame["q13_score"] = plot_frame["Q13"].map(q13_score_map)
 plot_frame["q17_score"] = plot_frame["Q17"].map(q17_score_map)
 plot_frame["concern_count"] = plot_frame["Q18"].apply(count_real_concerns_from_codes)
 
-bubble_data = (
-    plot_frame.groupby(["q13_score", "q17_score"], as_index=False)
-    .agg(n=("respondent_id", "count"), avg_concern=("concern_count", "mean"))
+bubble_data = plot_frame.groupby(["q13_score", "q17_score"], as_index=False).agg(
+    n=("respondent_id", "count"), avg_concern=("concern_count", "mean")
 )
 
 fig, ax = plt.subplots(figsize=(9, 7))
@@ -196,3 +202,78 @@ print("Q13 code -> score:", q13_score_map)
 print("Q17 code -> score:", q17_score_map)
 print("Q18 non-concern codes:", q18_none_codes)
 bubble_data.sort_values("n", ascending=False)
+
+# %%
+# Q4 × Q5 熱力圖：想參加 vs 實際參加天數
+#
+# 觀察「想參加天數多於實際參加天數」的族群
+
+# %%
+q4_col = "過去一個月，您平均每週有幾天想參加課外以外的實體活動，例如打球、打麻將、讀書會、夜唱等？"
+q5_col = "過去一個月，您平均每週實際參與幾天課外活動"
+q4_q5_order = ["0天", "1～3天", "4～6天", "7天"]
+q4_q5_labels = ["0天", "1～3天", "4～6天", "7天"]
+
+
+def plot_q4_q5_heatmap(data, title, filename):
+    frame = data.copy()
+    frame[q4_col] = pd.Categorical(frame[q4_col], categories=q4_q5_order, ordered=True)
+    frame[q5_col] = pd.Categorical(frame[q5_col], categories=q4_q5_order, ordered=True)
+    ctab = pd.crosstab(frame[q4_col], frame[q5_col])
+    ctab = ctab.reindex(index=q4_q5_order, columns=q4_q5_order, fill_value=0)
+
+    fig, ax = plt.subplots(figsize=(12, 9))
+    im = ax.imshow(ctab.values, cmap="YlOrRd", aspect="auto")
+
+    ax.set_xticks(range(len(q4_q5_order)))
+    ax.set_yticks(range(len(q4_q5_order)))
+    ax.set_xticklabels(q4_q5_labels, rotation=0, ha="center", fontsize=20)
+    ax.set_yticklabels(q4_q5_labels, rotation=0, ha="right", fontsize=20)
+    ax.set_xlabel("Q5 實際參加天數", fontsize=20, labelpad=20)
+    ax.set_ylabel("Q4 想參加天數", fontsize=20, labelpad=20, rotation=0, ha="right")
+    ax.set_title(title, fontsize=22, pad=20)
+
+    for i in range(len(q4_q5_order)):
+        for j in range(len(q4_q5_order)):
+            ax.text(
+                j,
+                i,
+                int(ctab.iloc[i, j]),
+                ha="center",
+                va="center",
+                color="black",
+                fontsize=36,
+            )
+
+    cbar = plt.colorbar(im, ax=ax)
+    cbar.ax.set_ylabel("人數", rotation=0, ha="left", labelpad=15, fontsize=20)
+
+    plt.tight_layout(pad=3.0)
+    plt.savefig(filename, dpi=150)
+    plt.show()
+    return ctab
+
+
+full_q4_q5 = plot_q4_q5_heatmap(
+    clean_data, "全資料：Q4 想參加天數 × Q5 實際參加天數", "q4_q5_heatmap_full.png"
+)
+balanced_q4_q5 = plot_q4_q5_heatmap(
+    balanced_gender_data,
+    "性別平衡樣本：Q4 想參加天數 × Q5 實際參加天數",
+    "q4_q5_heatmap_balanced.png",
+)
+
+# 計算「想參加 > 實際參加」的人數
+q4_q5_score_map = {"0天": 1, "1～3天": 2, "4～6天": 3, "7天": 4}
+
+for label, data in [("全資料", clean_data), ("性別平衡樣本", balanced_gender_data)]:
+    valid = data[
+        data[q4_col].isin(q4_q5_score_map) & data[q5_col].isin(q4_q5_score_map)
+    ]
+    wants_more = (
+        valid[q4_col].map(q4_q5_score_map) > valid[q5_col].map(q4_q5_score_map)
+    ).sum()
+    print(
+        f"{label}：Q4 想參加 > Q5 實際參加：{wants_more} 人 / {len(valid)} 人"
+        f"（{wants_more / len(valid) * 100:.1f}%）"
+    )
