@@ -1,6 +1,7 @@
 """問卷資料前處理模組。"""
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from sklearn.preprocessing import OrdinalEncoder
 from sklearn.utils import resample
@@ -36,6 +37,19 @@ def clean_basic(sample_data):
     clean_data = sample_data.drop(columns=[timestamp_col, student_col]).copy()
     clean_data.insert(0, "respondent_id", range(1, len(clean_data) + 1))
     return clean_data, timestamp_col, student_col
+
+
+def drop_q4_q5_anomaly(clean_data):
+    """將 Q4、Q5 中未確認的異常值「4」轉為缺漏，不納入分析與繪圖。"""
+    q4_col = (
+        "過去一個月，您平均每週有幾天想參加課外以外的實體活動，"
+        "例如打球、打麻將、讀書會、夜唱等？"
+    )
+    q5_col = "過去一個月，您平均每週實際參與幾天課外活動"
+    cleaned = clean_data.copy()
+    cleaned.loc[cleaned[q4_col] == "4", q4_col] = np.nan
+    cleaned.loc[cleaned[q5_col] == "4", q5_col] = np.nan
+    return cleaned
 
 
 def unify_multi_select_text(clean_data):
