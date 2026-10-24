@@ -3,6 +3,7 @@
 # # 目前只在記憶體中建立與整理 DataFrame；不輸出檔案或繪圖。
 
 # %%
+import numpy as np
 import pandas as pd
 
 from preprocessing import (
@@ -277,3 +278,73 @@ for label, data in [("全資料", clean_data), ("性別平衡樣本", balanced_g
         f"{label}：Q4 想參加 > Q5 實際參加：{wants_more} 人 / {len(valid)} 人"
         f"（{wants_more / len(valid) * 100:.1f}%）"
     )
+
+# %%
+# Q9 × Q17：成團困難與平台使用意願的 100% 堆疊長條圖
+#
+# 以 Q9「人數不足次數」為橫軸，觀察不同成團困難程度下 Q17 使用意願的分布。
+
+# %%
+q9_col = "過去一個月，您有幾次曾想參加或舉辦活動，卻因人數不足而無法成行？"
+q17_col = "若有一個平台能讓您尋找或發布各類實體活動，並協助補足活動所需人數，您的使用意願為何？"
+q9_order = ["0次", "1次", "2～3次", "4～5次", "6次以上", "不記得"]
+q17_order = ["完全不願意", "不太願意", "普通", "願意", "非常願意"]
+
+
+def plot_q9_q17_stacked(data, title, filename):
+    frame = data.copy()
+    frame[q9_col] = pd.Categorical(frame[q9_col], categories=q9_order, ordered=True)
+    frame[q17_col] = pd.Categorical(frame[q17_col], categories=q17_order, ordered=True)
+
+    ctab = pd.crosstab(frame[q9_col], frame[q17_col])
+    ctab = ctab.reindex(index=q9_order, columns=q17_order, fill_value=0)
+    prop = ctab.div(ctab.sum(axis=1), axis=0) * 100
+
+    fig, ax = plt.subplots(figsize=(16, 8))
+    prop.plot(
+        kind="bar",
+        stacked=True,
+        color=plt.cm.tab10(np.linspace(0, 1, len(q17_order))),
+        ax=ax,
+        width=0.65,
+    )
+    ax.set_xticklabels(q9_order, rotation=0, fontsize=20)
+    ax.tick_params(axis="y", labelsize=20)
+    ax.set_xlabel("Q9 人數不足次數", fontsize=22)
+    ax.set_ylabel("比例 (%)", fontsize=22, rotation=0, ha="right", labelpad=25)
+    ax.set_title(title, fontsize=24, pad=20)
+    ax.legend(
+        title="Q17 使用意願",
+        bbox_to_anchor=(1.02, 1),
+        loc="upper left",
+        fontsize=20,
+        title_fontsize=20,
+    )
+    ax.set_ylim(0, 108)
+
+    for i, total in enumerate(ctab.sum(axis=1)):
+        ax.text(i, 100 + 2, f"n={total}", ha="center", va="bottom", fontsize=19)
+
+    plt.tight_layout(pad=3.0, rect=[0.12, 0.05, 0.95, 0.95])
+    plt.savefig(filename, dpi=150)
+    plt.show()
+    return ctab, prop
+
+
+full_q9_q17 = plot_q9_q17_stacked(
+    clean_data, "全資料：Q9 人數不足次數 × Q17 平台使用意願", "q9_q17_stacked_full.png"
+)
+balanced_q9_q17 = plot_q9_q17_stacked(
+    balanced_gender_data,
+    "性別平衡樣本：Q9 人數不足次數 × Q17 平台使用意願",
+    "q9_q17_stacked_balanced.png",
+)
+
+for label, (ctab, prop) in [
+    ("全資料", full_q9_q17),
+    ("性別平衡樣本", balanced_q9_q17),
+]:
+    print(f"\n{label}：Q9 × Q17 交叉表（人數）")
+    print(ctab)
+    print(f"\n{label}：Q9 × Q17 列百分比")
+    print(prop.round(1))
