@@ -19,6 +19,9 @@ from sklearn import decomposition, ensemble, metrics, model_selection, preproces
 DATA_FILE = Path(__file__).with_name("bank.csv") if "__file__" in globals() else Path("bank.csv")
 RANDOM_STATE = 42
 TEST_SIZE = 0.4
+SEARCH_ESTIMATORS = 10
+FINAL_ESTIMATORS = 100
+FEATURE_SCORES_FILE = "feature_pair_scores.csv"
 
 
 # %% [markdown]
@@ -46,49 +49,74 @@ def split_data(bank, y):
     return train_indices, test_indices, y.iloc[train_indices], y.iloc[test_indices]
 
 
+def encode_features(bank):
+    """One-hot encode categorical input columns and return numeric features."""
+    return pd.get_dummies(bank.drop(columns=["y"]), dtype=float)
+
+
 # %% [markdown]
 # ## Model Training
 
 # %%
-def find_best_feature_pair(bank, train_indices, y_train):
-    """Find the numeric feature pair with the best training-set CV AUC."""
-    numeric_columns = bank.drop(columns=["y"]).select_dtypes(include="number").columns
+def find_best_feature_pair(encoded_features, train_indices, y_train):
+    """Find the encoded feature pair with the best validation-set AUC."""
+    feature_columns = encoded_features.columns
     feature_scores = []
-    cv = model_selection.StratifiedKFold(
-        n_splits=5, shuffle=True, random_state=RANDOM_STATE
+    search_train, search_validation = model_selection.train_test_split(
+        np.arange(len(train_indices)),
+        test_size=0.25,
+        random_state=RANDOM_STATE,
+        stratify=y_train,
     )
+    search_features = encoded_features.iloc[train_indices]
+    search_y = y_train.reset_index(drop=True)
 
-    for feature_pair in combinations(numeric_columns, 2):
-        model = ensemble.RandomForestClassifier(random_state=RANDOM_STATE)
-        scores = model_selection.cross_val_score(
-            model,
-            bank.loc[train_indices, list(feature_pair)],
-            y_train,
-            cv=cv,
-            scoring="roc_auc",
+    for feature_pair in combinations(feature_columns, 2):
+        model = ensemble.RandomForestClassifier(
+            n_estimators=SEARCH_ESTIMATORS,
+            random_state=RANDOM_STATE,
         )
-        feature_scores.append((feature_pair, scores.mean(), scores.std()))
+        model.fit(
+            search_features.iloc[search_train][list(feature_pair)],
+            search_y.iloc[search_train],
+        )
+        probability = model.predict_proba(
+            search_features.iloc[search_validation][list(feature_pair)]
+        )[:, 1]
+        score = metrics.roc_auc_score(search_y.iloc[search_validation], probability)
+        feature_scores.append((feature_pair, score))
 
     feature_scores.sort(key=lambda result: result[1], reverse=True)
-    print("Feature-pair cross-validation results:")
-    for feature_pair, mean_auc, std_auc in feature_scores:
-        print(f"{feature_pair}: AUC={mean_auc:.3f} (+/- {std_auc:.3f})")
+    scores_table = pd.DataFrame(
+        [
+            {"feature_1": pair[0], "feature_2": pair[1], "validation_auc": score}
+            for pair, score in feature_scores
+        ]
+    )
+    scores_table.to_csv(FEATURE_SCORES_FILE, index=False)
+    print(f"Feature-pair validation results saved to {FEATURE_SCORES_FILE}")
+    print("Top 20 feature pairs:")
+    for feature_pair, score in feature_scores[:20]:
+        print(f"{feature_pair}: AUC={score:.3f}")
     return feature_scores[0][0]
 
 
-def train_raw_model(bank, feature_pair, train_indices, test_indices, y_train):
-    """Train a Random Forest using the selected two numeric features."""
-    features = bank[list(feature_pair)].to_numpy()
-    model = ensemble.RandomForestClassifier(random_state=RANDOM_STATE)
+def train_raw_model(encoded_features, feature_pair, train_indices, test_indices, y_train):
+    """Train a Random Forest using the selected two encoded features."""
+    features = encoded_features[list(feature_pair)].to_numpy()
+    model = ensemble.RandomForestClassifier(
+        n_estimators=FINAL_ESTIMATORS,
+        n_jobs=-1,
+        random_state=RANDOM_STATE,
+    )
     model.fit(features[train_indices], y_train)
     return model, features[test_indices]
 
 
-def train_pca_model(bank, train_indices, test_indices, y_train):
-    """Encode, scale and reduce all input columns before training a forest."""
-    all_features = pd.get_dummies(bank.drop(columns=["y"]), dtype=float)
-    train_features = all_features.iloc[train_indices]
-    test_features = all_features.iloc[test_indices]
+def train_pca_model(encoded_features, train_indices, test_indices, y_train):
+    """Scale and reduce all encoded input columns before training a forest."""
+    train_features = encoded_features.iloc[train_indices]
+    test_features = encoded_features.iloc[test_indices]
 
     scaler = preprocessing.StandardScaler()
     train_scaled = scaler.fit_transform(train_features)
@@ -98,7 +126,11 @@ def train_pca_model(bank, train_indices, test_indices, y_train):
     train_pca = pca.fit_transform(train_scaled)
     test_pca = pca.transform(test_scaled)
 
-    model = ensemble.RandomForestClassifier(random_state=RANDOM_STATE)
+    model = ensemble.RandomForestClassifier(
+        n_estimators=FINAL_ESTIMATORS,
+        n_jobs=-1,
+        random_state=RANDOM_STATE,
+    )
     model.fit(train_pca, y_train)
     return model, test_pca
 
@@ -184,11 +216,14 @@ def print_metrics(models, y_test, auc_scores):
 def main():
     bank, y = load_data(DATA_FILE)
     train_indices, test_indices, y_train, y_test = split_data(bank, y)
-    best_pair = find_best_feature_pair(bank, train_indices, y_train)
+    encoded_features = encode_features(bank)
+    best_pair = find_best_feature_pair(encoded_features, train_indices, y_train)
     raw_model, raw_test = train_raw_model(
-        bank, best_pair, train_indices, test_indices, y_train
+        encoded_features, best_pair, train_indices, test_indices, y_train
     )
-    pca_model, pca_test = train_pca_model(bank, train_indices, test_indices, y_train)
+    pca_model, pca_test = train_pca_model(
+        encoded_features, train_indices, test_indices, y_train
+    )
 
     models = {
         "raw": {
