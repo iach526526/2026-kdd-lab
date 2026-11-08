@@ -7,6 +7,7 @@
 """Imports and configuration."""
 
 from pathlib import Path
+from itertools import combinations
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -49,9 +50,35 @@ def split_data(bank, y):
 # ## Model Training
 
 # %%
-def train_raw_model(bank, train_indices, test_indices, y_train):
-    """Train a Random Forest using age and balance."""
-    features = bank[["age", "balance"]].to_numpy()
+def find_best_feature_pair(bank, train_indices, y_train):
+    """Find the numeric feature pair with the best training-set CV AUC."""
+    numeric_columns = bank.drop(columns=["y"]).select_dtypes(include="number").columns
+    feature_scores = []
+    cv = model_selection.StratifiedKFold(
+        n_splits=5, shuffle=True, random_state=RANDOM_STATE
+    )
+
+    for feature_pair in combinations(numeric_columns, 2):
+        model = ensemble.RandomForestClassifier(random_state=RANDOM_STATE)
+        scores = model_selection.cross_val_score(
+            model,
+            bank.loc[train_indices, list(feature_pair)],
+            y_train,
+            cv=cv,
+            scoring="roc_auc",
+        )
+        feature_scores.append((feature_pair, scores.mean(), scores.std()))
+
+    feature_scores.sort(key=lambda result: result[1], reverse=True)
+    print("Feature-pair cross-validation results:")
+    for feature_pair, mean_auc, std_auc in feature_scores:
+        print(f"{feature_pair}: AUC={mean_auc:.3f} (+/- {std_auc:.3f})")
+    return feature_scores[0][0]
+
+
+def train_raw_model(bank, feature_pair, train_indices, test_indices, y_train):
+    """Train a Random Forest using the selected two numeric features."""
+    features = bank[list(feature_pair)].to_numpy()
     model = ensemble.RandomForestClassifier(random_state=RANDOM_STATE)
     model.fit(features[train_indices], y_train)
     return model, features[test_indices]
@@ -104,7 +131,8 @@ def plot_decision_regions(models, y_test, output_file):
     figure, axes = plt.subplots(1, 2, figsize=(14, 5), constrained_layout=True)
     plot_decision_region(
         axes[0], models["raw"]["model"], models["raw"]["features"], y_test.to_numpy(),
-        "Random Forest: raw features", "Age", "Balance"
+        f"Random Forest: {models['raw']['label']}",
+        models["raw"]["feature_pair"][0], models["raw"]["feature_pair"][1]
     )
     plot_decision_region(
         axes[1], models["pca"]["model"], models["pca"]["features"], y_test.to_numpy(),
@@ -156,11 +184,19 @@ def print_metrics(models, y_test, auc_scores):
 def main():
     bank, y = load_data(DATA_FILE)
     train_indices, test_indices, y_train, y_test = split_data(bank, y)
-    raw_model, raw_test = train_raw_model(bank, train_indices, test_indices, y_train)
+    best_pair = find_best_feature_pair(bank, train_indices, y_train)
+    raw_model, raw_test = train_raw_model(
+        bank, best_pair, train_indices, test_indices, y_train
+    )
     pca_model, pca_test = train_pca_model(bank, train_indices, test_indices, y_train)
 
     models = {
-        "raw": {"label": "Raw features", "model": raw_model, "features": raw_test},
+        "raw": {
+            "label": " + ".join(best_pair),
+            "model": raw_model,
+            "features": raw_test,
+            "feature_pair": best_pair,
+        },
         "pca": {"label": "PCA", "model": pca_model, "features": pca_test},
     }
     plot_decision_regions(models, y_test, "decision_regions.png")
