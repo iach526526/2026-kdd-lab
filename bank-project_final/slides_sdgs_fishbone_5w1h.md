@@ -63,14 +63,16 @@ style: |
 
   section.sdg { display: grid; grid-template-columns: 5fr 7fr; grid-template-rows: auto auto auto 1fr; column-gap: 72px; }
   section.sdg > h2 { grid-column: 1 / -1; }
-  section.sdg > h3:nth-of-type(1) { grid-column: 1; grid-row: 2; }
-  section.sdg > ul { grid-column: 1; grid-row: 3 / span 2; list-style: none; padding: 0; }
+  section.sdg > p.goal { grid-column: 1 / -1; grid-row: 2; }
+  section.sdg > h3:nth-of-type(1) { grid-column: 1; grid-row: 3; }
+  section.sdg > ul { grid-column: 1; grid-row: 4 / span 2; list-style: none; padding: 0; }
   section.sdg > ul li { margin: 0 0 28px; font-size: 28px; line-height: 1.5; }
   section.sdg > ul li strong { display: block; color: var(--accent); font-size: 44px; line-height: 1.2; margin-bottom: 4px; }
-  section.sdg > h3:nth-of-type(2) { grid-column: 2; grid-row: 2; }
-  section.sdg > p, section.sdg > blockquote { grid-column: 2; }
-  section.sdg > p { grid-row: 3; }
-  section.sdg > blockquote { grid-row: 4; align-self: start; margin-top: 12px; }
+  section.sdg > h3:nth-of-type(2) { grid-column: 2; grid-row: 3; }
+  section.sdg > p:not(.goal), section.sdg > blockquote { grid-column: 2; }
+  section.sdg > p:not(.goal) { grid-row: 4; }
+  section.sdg > blockquote { grid-row: 5; align-self: start; margin-top: 12px; }
+  p.goal { color: var(--muted); font-size: 24px; margin: -16px 0 28px; }
 
   section.figure { padding: 0; background: #FFFFFF; }
   section.dense table { font-size: 25px; }
@@ -79,6 +81,9 @@ style: |
   section.compact { font-size: 26px; }
   section.compact h3 { margin-top: 6px; }
   section.compact li { margin-bottom: 8px; }
+  section.tight table { font-size: 24px; }
+  section.tight table th, section.tight table td { padding: 8px 18px; }
+  section.chart p { text-align: center; margin: 0; }
 ---
 
 <!-- _class: lead -->
@@ -123,6 +128,8 @@ KDD Lab 期末專案
 
 ## 三、使用到的 SDGs
 
+SDGs 是聯合國 2015 年通過的 2030 永續發展議程，共 17 項目標、169 項細項。本組挑出與「銀行用資料決定先打給誰」最相關的三項。
+
 | SDG | 細項 | 關聯 | 與本專案的連結 |
 |---|---|---|---|
 | **8** 尊嚴就業與經濟發展 | 8.2 | 主要 | 產能有限時，把電訪集中在較可能成交的客戶 |
@@ -135,6 +142,8 @@ KDD Lab 期末專案
 <!-- _class: sdg -->
 
 ## SDG 8｜尊嚴就業與經濟發展
+
+<p class="goal">目標：促進持續、包容且永續的經濟成長，以及人人都有充分、有生產力且有尊嚴的工作。</p>
 
 ### 對應細項
 
@@ -149,9 +158,11 @@ KDD Lab 期末專案
 
 ---
 
-<!-- _class: dense -->
+<!-- _class: dense tight -->
 
 ## SDG 10｜減少不平等（10.3、10.5）
+
+<p class="goal">目標：減少國家內部與國家之間的不平等。細項 10.3 談消除歧視性做法，10.5 談加強金融機構監理。</p>
 
 | 族群 | 占該期名單 | 占模型前 10% | 被選入前 10% 的比例 |
 |---|---:|---:|---:|
@@ -168,6 +179,8 @@ KDD Lab 期末專案
 
 ## SDG 1｜消除貧窮（間接關聯）
 
+<p class="goal">目標：消除各地一切形式的貧窮。</p>
+
 ### 對應細項
 
 - **1.4** 確保所有人，特別是貧窮與弱勢者，平等取得經濟資源與金融服務
@@ -177,6 +190,23 @@ KDD Lab 期末專案
 定存是低風險的儲蓄工具，有助於家庭建立應對衝擊的緩衝。但資料沒有收入，客戶也都已有帳戶。
 
 > 依成交機率排序可能更偏向已有存款的人，和 1.4 方向相反；需要收入或資產資料才能主張這項關聯。
+
+---
+
+<!-- _class: tight -->
+
+## 四、魚骨圖怎麼讀
+
+魚頭在右（圖 4-1）寫問題，往左長出原因；魚頭在左（圖 4-2）寫目標，同一位置的大骨就是對應的對策。大骨參考 5M1E 分類，改寫成電話行銷的情境：
+
+| 5M1E 分類 | 本組大骨 | 問的是 |
+|---|---|---|
+| 料 Material | **客戶名單** | 打給誰 |
+| 法 Method | **撥打方式** | 一位客戶打幾次 |
+| 機 Machine | **聯絡通路** | 用手機還是市話 |
+| 測 Measurement | **事前評分** | 撥打前怎麼挑名單、怎麼評估 |
+| 環 Environment | **時間與景氣** | 什麼時期、什麼景氣 |
+| 人 Man | **產品與人員** | 賣什麼條件、誰來打 |
 
 ---
 
@@ -203,6 +233,14 @@ KDD Lab 期末專案
 
 ---
 
+<!-- _class: chart -->
+
+## 四、佐證：撥打次數與聯絡通路
+
+![w:1060](chart_calls_channel.png)
+
+---
+
 <!-- _class: figure -->
 <!-- _paginate: false -->
 <!-- _footer: "" -->
@@ -223,6 +261,20 @@ KDD Lab 期末專案
 | 聯絡通路 | **通路轉換** | 手機優先、收集手機號碼；市話客戶改用 email 邀約 |
 | 事前評分 | **事前評分** | 只用撥打前欄位；用 lift、log loss 評估；依時間切分 |
 | 產品與人員 | **產品與人員** | 補收利率與話術資料、A/B 測試；依適合度推薦 |
+
+---
+
+<!-- _class: dense -->
+
+## 四、對策的優先順序
+
+| 時程 | 對策 | 理由 |
+|---|---|---|
+| **立即可做** | 前次成功優先的排序規則、撥打上限 3 通、手機優先 | 不需新資料，規則前 10% 就有 43.0% 命中 |
+| **建置系統後** | LDA 排序與機率校準、依產能調配撥打量、監測各族群被選比例 | 模型多約 1 個百分點，並能預估成交數 |
+| **需要補資料** | 存款利率與話術的 A/B 測試、收集手機號碼 | 目前資料沒有這些欄位，無法評估 |
+
+> 關鍵要因：高潛力的前次成功客戶只占 3.3%；第 4 通起每通成交率從 5.3% 降到 2.0%。年份差距最大但無法控制，只能用產能調配因應。
 
 ---
 
@@ -289,3 +341,11 @@ KDD Lab 期末專案
 - 年份、景氣與銀行策略同時變化，無法分開各自的影響
 - 評估期成交率 28.2% 高於全期；2008 年只用於訓練，沒有被評估
 - 魚骨圖中未附數字的項目是資料定義或小組推論
+
+---
+
+## 小結
+
+1. **先釐清分母與年份**：每通成交只有 4.4%；年份造成的差異最大，因此不做因果推論
+2. **SDGs**：8.2 是主要貢獻；10.3、10.5 提醒排序要監測公平；8.10、1.4 只算間接
+3. **對策**：先用「前次成功優先」排序並設 3 通上限；模型再多約 1 個百分點，並協助預估產能
