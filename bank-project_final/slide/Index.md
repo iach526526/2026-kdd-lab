@@ -1,103 +1,76 @@
 ---
 marp: true
-theme: default
+theme: uncover
 size: 16:9
 paginate: true
 lang: zh-TW
+class: invert
 title: 銀行定存電話行銷：SDGs、魚骨圖與 5W1H
-footer: KDD Lab｜UCI Bank Marketing
 style: |
-  section {
-    --navy: #1F3A5F;
-    --ink: #22323F;
-    --muted: #5B6B7B;
-    --accent: #B03A2E;
-    --line: #D3DBE4;
-    --panel: #EDF1F6;
-    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC", sans-serif;
-    font-size: 30px;
-    line-height: 1.6;
-    color: var(--ink);
-    background: #FAFAF7;
-    padding: 56px 80px 72px;
-    place-content: start !important;
-    font-variant-numeric: tabular-nums;
-  }
-  h1 { color: var(--navy); font-size: 64px; line-height: 1.2; margin: 0 0 20px; }
-  h2 {
-    color: var(--navy); font-size: 42px; line-height: 1.3; font-weight: 700;
-    margin: 0 0 36px; padding-bottom: 16px; border-bottom: 1px solid var(--line);
-    text-wrap: balance;
-  }
-  h3 { color: var(--muted); font-size: 24px; font-weight: 700; letter-spacing: 0.04em; margin: 0 0 10px; }
-  p { margin: 0 0 16px; text-wrap: pretty; }
-  strong { color: var(--navy); font-weight: 700; }
-  em { color: var(--accent); font-style: normal; font-weight: 700; }
-  ul, ol { margin: 0; padding-left: 1.2em; }
-  li { margin: 0 0 14px; }
-  li::marker { color: var(--navy); font-weight: 700; }
-  table { font-size: 28px; line-height: 1.5; border-collapse: collapse; width: 100%; display: table; }
-  table tr, table tr:nth-child(2n) { background: transparent; border: none; }
-  table th, table td { padding: 16px 22px; text-align: left; vertical-align: top; border: none; background: transparent; }
-  table th { color: var(--navy); font-size: 22px; font-weight: 700; letter-spacing: 0.04em; border-bottom: 2px solid var(--navy); }
-  table td { border-bottom: 1px solid var(--line); }
-  table tr:last-child td { border-bottom: none; }
-  table td:first-child { white-space: nowrap; }
-  blockquote {
-    margin: 28px 0 0; padding: 22px 30px; border: none; border-radius: 12px;
-    background: var(--panel); color: var(--ink); font-size: 30px; line-height: 1.55;
-  }
-  blockquote p { margin: 0; }
-  footer { color: var(--muted); font-size: 18px; left: 80px; bottom: 26px; }
-  section::after { color: var(--muted); font-size: 18px; right: 80px; bottom: 26px; }
-
-  section.lead { place-content: safe center start !important; background: var(--navy); color: #FFFFFF; padding: 0 120px; }
-  section.lead h1 { color: #FFFFFF; font-size: 76px; margin-bottom: 24px; }
-  section.lead h2 { color: #D6E4F2; font-size: 36px; font-weight: 400; border: none; padding: 0; margin: 0 0 56px; }
-  section.lead p { color: #C3D3E4; font-size: 24px; line-height: 1.7; }
-  section.lead footer, section.lead::after { display: none; }
-
-  section.stats ul { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 36px 72px; }
-  section.stats li { margin: 0; font-size: 26px; color: var(--muted); line-height: 1.45; }
-  section.stats li em { display: block; font-size: 68px; line-height: 1.15; margin-bottom: 6px; }
-
-  section.sdg { display: grid; grid-template-columns: 5fr 7fr; grid-template-rows: auto auto auto 1fr; column-gap: 72px; }
-  section.sdg > h2 { grid-column: 1 / -1; }
-  section.sdg > p.goal { grid-column: 1 / -1; grid-row: 2; }
-  section.sdg > h3:nth-of-type(1) { grid-column: 1; grid-row: 3; }
-  section.sdg > ul { grid-column: 1; grid-row: 4 / span 2; list-style: none; padding: 0; }
-  section.sdg > ul li { margin: 0 0 28px; font-size: 28px; line-height: 1.5; }
-  section.sdg > ul li strong { display: block; color: var(--accent); font-size: 44px; line-height: 1.2; margin-bottom: 4px; }
-  section.sdg > h3:nth-of-type(2) { grid-column: 2; grid-row: 3; }
-  section.sdg > p:not(.goal), section.sdg > blockquote { grid-column: 2; }
-  section.sdg > p:not(.goal) { grid-row: 4; }
-  section.sdg > blockquote { grid-row: 5; align-self: start; margin-top: 12px; }
-  p.goal { color: var(--muted); font-size: 24px; margin: -16px 0 28px; }
-
-  section.figure { padding: 0; background: #FFFFFF; }
-  section.dense table { font-size: 25px; }
-  section.dense table th, section.dense table td { padding: 13px 20px; }
-  section.dense blockquote { font-size: 26px; padding: 18px 26px; margin-top: 22px; }
-  section.compact { font-size: 26px; }
-  section.compact h3 { margin-top: 6px; }
-  section.compact li { margin-bottom: 8px; }
-  section.tight table { font-size: 24px; }
-  section.tight table th, section.tight table td { padding: 8px 18px; }
-  section.chart p { text-align: center; margin: 0; }
+  h1, h2 { letter-spacing: -0.035em; }
+  h1 { font-size: 3em;}
+  h2 { font-size: 2.4em; }
+  h3, strong { color: #52e0dc; }
+  p, li { font-size: 1.1em; line-height: 1.45; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  pre { background: #061019; border: 1px solid #17384d; border-radius: 8px; color: #b8f4d2; padding: 24px; }
+  .hljs-string { color: #dc9720; }
+  table { background: #0d2232; color: #edf7f7; }
+  th, td { background: #0d2232; border-color: #17384d; color: #edf7f7; }
+  img { max-height: 560px; object-fit: contain; }
+  .two-column { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 56px; align-items: center; min-height: 650px; }
+  .two-column__media { display: flex; align-items: center; justify-content: center; margin-right: 48px; padding: 24px; background: #fff; border-radius: 8px; }
+  .two-column__media img { width: 100%; max-height: 900px; margin: 0; padding: 0; background: transparent; }
+  .no-wrap { white-space: nowrap; }
 ---
 
-<!-- _class: lead -->
-
-# 銀行定存電話行銷
-
-## SDGs｜魚骨圖｜六何法 5W1H
-
-KDD Lab 期末專案
-資料：UCI Bank Marketing（葡萄牙零售銀行，2008/05–2010/11）
+## 資料探勘概論
+第 16 組 - 銀行客戶定存預測
+4113060005 謝昕倫 / 4114053104 陳奕其
+指導教授：蔡孟勳
 
 ---
 
-<!-- _class: stats -->
+### 使用資料集
+- 葡萄牙銀行的電話行銷活動資料
+
+---
+
+### 資料資訊
+- 41,188 筆紀錄，無缺失值
+- 20 個特徵
+  - 名目型 10 個
+  - 數值型 10 個
+- 1 個目標變數(yes,no)
+    - Y:N = 88.7% : 11.3%
+
+---
+
+### 研究背景及動機
+- 判斷客戶信用、品質
+
+![bg right fit](./img/what-to-do.webp)
+
+---
+
+### Customer Relationship Groups
+| 顧客類型 | 特徵 | 建議行銷策略 |
+|---|---|---|
+| 🦋 Butterflies | 高獲利、低忠誠 | 把握短期申辦機會 |
+| 💚 True Friends | 高獲利、高忠誠 | VIP經營、交叉銷售 |
+| 👤 Strangers | 低獲利、低忠誠 | 降低接觸成本 |
+| 🐚 Barnacles | 低獲利、高忠誠 | 自動化服務、提高客戶價值 |
+---
+
+### SDGs 目標
+- 8.就業與經濟成長
+  - 促進包容且永續的經濟成長，達到全面且生產力的就業，讓每一個人都有一份好工作
+
+- 1.消除貧窮
+  - 財務建議的方針
+
+---
+
 
 ## 問題：每通電話成交只有 4.4%
 
@@ -110,9 +83,7 @@ KDD Lab 期末專案
 
 ---
 
-<!-- _class: dense -->
-
-## 先釐清：年份是最大的干擾
+## 年份是最大的干擾
 
 | 年份 | 客戶次 | 成交率 | 前次成功客戶 | 市話占比 | 學生與退休族 |
 |---|---:|---:|---:|---:|---:|
@@ -124,22 +95,6 @@ KDD Lab 期末專案
 
 ---
 
-<!-- _class: dense -->
-
-## 三、使用到的 SDGs
-
-SDGs 是聯合國 2015 年通過的 2030 永續發展議程，共 17 項目標、169 項細項。本組挑出與「銀行用資料決定先打給誰」最相關的三項。
-
-| SDG | 細項 | 關聯 | 與本專案的連結 |
-|---|---|---|---|
-| **8** 尊嚴就業與經濟發展 | 8.2 | 主要 | 產能有限時，把電訪集中在較可能成交的客戶 |
-| | 8.10 | 間接 | 向既有客戶推定存，不會擴大金融服務覆蓋率 |
-| **10** 減少不平等 | 10.3、10.5 | 主要 | 名單排序是差別待遇，需監測各族群被選比例 |
-| **1** 消除貧窮 | 1.4 | 間接 | 定存是低風險儲蓄，但沒有收入資料可驗證 |
-
----
-
-<!-- _class: sdg -->
 
 ## SDG 8｜尊嚴就業與經濟發展
 
@@ -154,11 +109,11 @@ SDGs 是聯合國 2015 年通過的 2030 永續發展議程，共 17 項目標�
 
 前 3 通每通成交 5.3%，第 4 通起只剩 2.0%。名單比產能多時，先打排序較前的客戶，能提高每通電話的產出。
 
+
 > 前 10% 命中 *44.2%*，同批隨機 28.2%；但「前次成功優先」規則也有 43.0%，且前 10% 只涵蓋 15.7% 的成交。
 
 ---
 
-<!-- _class: dense tight -->
 
 ## SDG 10｜減少不平等（10.3、10.5）
 
@@ -175,7 +130,6 @@ SDGs 是聯合國 2015 年通過的 2030 永續發展議程，共 17 項目標�
 
 ---
 
-<!-- _class: sdg -->
 
 ## SDG 1｜消除貧窮（間接關聯）
 
@@ -193,8 +147,6 @@ SDGs 是聯合國 2015 年通過的 2030 永續發展議程，共 17 項目標�
 
 ---
 
-<!-- _class: tight -->
-
 ## 四、魚骨圖怎麼讀
 
 魚頭在右（圖 4-1）寫問題，往左長出原因；魚頭在左（圖 4-2）寫目標，同一位置的大骨就是對應的對策。大骨參考 5M1E 分類，改寫成電話行銷的情境：
@@ -210,15 +162,9 @@ SDGs 是聯合國 2015 年通過的 2030 永續發展議程，共 17 項目標�
 
 ---
 
-<!-- _class: figure -->
-<!-- _paginate: false -->
-<!-- _footer: "" -->
-
-![bg contain](fishbone_cause.png)
+![bg contain](./img/fishbone_cause.png)
 
 ---
-
-<!-- _class: dense -->
 
 ## 四、原因分析：六根大骨
 
@@ -233,19 +179,13 @@ SDGs 是聯合國 2015 年通過的 2030 永續發展議程，共 17 項目標�
 
 ---
 
-<!-- _class: chart -->
-
 ## 四、佐證：撥打次數與聯絡通路
 
-![w:1060](chart_calls_channel.png)
+![w:1060](./img/chart_calls_channel.png)
 
 ---
 
-<!-- _class: figure -->
-<!-- _paginate: false -->
-<!-- _footer: "" -->
-
-![bg contain](fishbone_strategy.png)
+![bg contain](./img/fishbone_strategy.png)
 
 ---
 
@@ -264,8 +204,6 @@ SDGs 是聯合國 2015 年通過的 2030 永續發展議程，共 17 項目標�
 
 ---
 
-<!-- _class: dense -->
-
 ## 四、對策的優先順序
 
 | 時程 | 對策 | 理由 |
@@ -278,7 +216,6 @@ SDGs 是聯合國 2015 年通過的 2030 永續發展議程，共 17 項目標�
 
 ---
 
-<!-- _class: dense -->
 
 ## 五、六何法 5W1H（1/2）
 
@@ -290,7 +227,6 @@ SDGs 是聯合國 2015 年通過的 2030 永續發展議程，共 17 項目標�
 
 ---
 
-<!-- _class: dense -->
 
 ## 五、六何法 5W1H（2/2）
 
@@ -302,7 +238,6 @@ SDGs 是聯合國 2015 年通過的 2030 永續發展議程，共 17 項目標�
 
 ---
 
-<!-- _class: compact -->
 
 ## How：課程探索與最終方法
 
@@ -319,8 +254,6 @@ SDGs 是聯合國 2015 年通過的 2030 永續發展議程，共 17 項目標�
 - LDA 排序，再用最近的成交結果校準機率
 
 ---
-
-<!-- _class: dense -->
 
 ## How：模型成效（後段評估，第 32,000 筆起）
 
