@@ -22,11 +22,29 @@ style: |
   .two-column__media { display: flex; align-items: center; justify-content: center; margin-right: 48px; padding: 24px; background: #fff; border-radius: 8px; }
   .two-column__media img { width: 100%; max-height: 900px; margin: 0; padding: 0; background: transparent; }
   .no-wrap { white-space: nowrap; }
-  .flow { display: flex; align-items: stretch; justify-content: center; gap: 12px; margin-top: 40px; }
-  .flow .step { width: 250px; padding: 20px 16px; background: #0d2232; border: 1px solid #17384d; border-radius: 8px; font-size: 26px; line-height: 1.5; color: #edf7f7; }
-  .flow .step b { display: block; margin-bottom: 10px; font-size: 30px; color: #52e0dc; }
-  .flow .arrow { align-self: center; font-size: 32px; color: #AEB8C2; }
-  .fallback { margin-top: 28px; display: inline-block; padding: 10px 24px; border: 1px dashed #5A5F68; border-radius: 8px; font-size: 26px; color: #AEB8C2; }
+  .crg { display: grid; grid-template-columns: 160px 460px 460px; gap: 12px; justify-content: center; margin-top: 28px; }
+  .crg .axis-y { grid-row: 1 / 3; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; padding-right: 14px; border-right: 2px solid #5A5F68; font-size: 22px; line-height: 1.45; color: #AEB8C2; text-align: right; }
+  .crg .axis-y b, .crg .axis-x b { color: #edf7f7; }
+  .crg .cell { padding: 16px 20px; background: #0d2232; border: 1px solid #17384d; border-radius: 8px; font-size: 24px; line-height: 1.45; color: #edf7f7; text-align: left; }
+  .crg .cell b { display: block; margin-bottom: 4px; font-size: 28px; color: #52e0dc; }
+  .crg .cell .cond { display: block; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #17384d; font-size: 20px; color: #AEB8C2; }
+  .wh { display: grid; grid-template-columns: 130px 1fr; gap: 14px 18px; width: 1060px; margin: 32px auto 0; }
+  .wh .k { display: flex; align-items: center; justify-content: center; background: #52e0dc; border-radius: 8px; font-size: 26px; font-weight: 700; color: #061019; }
+  .wh .v { padding: 10px 24px; background: #0d2232; border: 1px solid #17384d; border-radius: 8px; font-size: 26px; line-height: 1.5; color: #edf7f7; text-align: left; }
+  .crg .axis-x { grid-column: 2 / 4; display: flex; justify-content: space-between; padding-top: 8px; border-top: 2px solid #5A5F68; font-size: 22px; color: #AEB8C2; }
+  .fields { width: 1120px; margin: 8px auto 0; text-align: left; }
+  .fields ol { margin: 0; padding-left: 1.4em; }
+  .fields ol > li { margin-top: 10px; font-size: 27px; font-weight: 700; line-height: 1.45; color: #edf7f7; }
+  .fields ul { margin: 2px 0 0; padding-left: 1.2em; }
+  .fields ul li { font-size: 23px; font-weight: 400; line-height: 1.5; }
+  .fields .col { color: #AEB8C2; }
+  .goal { box-sizing: border-box; width: 1160px; margin: 20px auto 0; padding: 12px 24px; border-left: 4px solid #52e0dc; background: #0d2232; font-size: 26px; color: #edf7f7; text-align: left; }
+  .data2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: 1160px; margin: 18px auto 0; }
+  .data2 .box { padding: 20px 28px; background: #0d2232; border: 1px solid #17384d; border-radius: 8px; text-align: left; }
+  .data2 .box b { display: block; font-size: 30px; color: #52e0dc; }
+  .data2 .box .file { display: block; margin-bottom: 8px; font-family: ui-monospace, Menlo, monospace; font-size: 20px; color: #AEB8C2; }
+  .data2 ul { margin: 0; padding-left: 1.1em; }
+  .data2 li { font-size: 23px; line-height: 1.65; color: #edf7f7; }
 ---
 
 ## 資料探勘概論
@@ -42,17 +60,57 @@ style: |
 ---
 
 ### 資料資訊
-- 41,188 筆紀錄，缺失值以 unknown 標記
+- 資料檔：bank-additional.csv
+- 4,119 筆紀錄，缺失值以 unknown 標記
 - 20 個特徵
   - 名目型 10 個
   - 數值型 10 個
 - 1 個目標變數(yes,no)
-    - Y:N = 11.3% : 88.7%
+    - Y:N = 10.9% : 89.1%
 
 <!--
-資料沒有空值（NaN），但名目欄位以 "unknown" 表示缺失：26.0% 的資料列至少有一個 unknown。
-各欄位 unknown 筆數：違約 8,597（20.9%）、教育 1,731、房貸 990、個貸 990、職業 330、婚姻 80。
-目標變數：申購（yes）4,640 筆，占 11.3%；未申購（no）36,548 筆，占 88.7%。
+bank-additional.csv 是 UCI 從完整資料隨機抽出的 10%，涵蓋 2008/05–2010/11 的行銷紀錄；順序已打亂，沒有時間順序。本組的前處理、PCA 與特徵選取、決策樹（hw5–hw7）都使用這份資料。
+資料沒有空值（NaN），但名目欄位以 "unknown" 表示缺失：25.0% 的資料列至少有一個 unknown。
+各欄位 unknown 筆數：違約 803（19.5%）、教育 167、房貸 105、個貸 105、職業 39、婚姻 11。
+目標變數：申購（yes）451 筆，占 10.9%；未申購（no）3,668 筆，占 89.1%。
+-->
+
+---
+
+### 欄位意涵與組合指標
+
+<div class="fields">
+<ol>
+  <li>客戶指標
+    <ul>
+      <li><strong>忠誠度</strong> <span class="col">(poutcome、previous、pdays)</span>：是否曾成交、往來頻率與間隔</li>
+      <li><strong>獲利潛力</strong> <span class="col">(job、education、default、loan)</span>：收入能力與財務負擔</li>
+      <li><strong>生命階段</strong> <span class="col">(age、job、marital)</span>：學生、在職、退休的儲蓄需求不同</li>
+    </ul>
+  </li>
+  <li>外部驅動因子 (External Drivers)
+    <ul>
+      <li><strong>景氣環境</strong> <span class="col">(euribor3m、emp.var.rate、cons.conf.idx)</span>：影響存款意願與行銷策略</li>
+      <li><strong>行銷時間</strong> <span class="col">(month、day_of_week)</span>：反映季節與活動安排</li>
+    </ul>
+  </li>
+  <li>使用限制
+    <ul>
+      <li><strong>事後資訊</strong> <span class="col">(duration、campaign)</span>：撥打後才知道，不用於事前判斷</li>
+      <li><strong>缺失值</strong> <span class="col">(unknown)</span>：視為獨立類別；違約多為 unknown，無法判斷信用</li>
+    </ul>
+  </li>
+</ol>
+</div>
+
+<!--
+格式依助教範例：每項為「指標（組成欄位）：意涵」，由欄位定義推得，不做資料運算。
+忠誠度與獲利潛力是 CRG 四象限的兩軸，見後面 Customer Relationship Groups 頁。
+忠誠度：poutcome 是前次活動結果（success、failure、nonexistent）；previous 是本次活動前的接觸次數；pdays 是距上次聯絡的天數，999 表示從未接觸。
+獲利潛力：資料沒有存款或收入欄位，以職業、教育反映收入能力，以違約、個貸反映財務負擔。
+生命階段：年齡、職業與婚姻共同決定儲蓄需求，例如學生與退休族。
+景氣環境：euribor3m 是三個月期歐元利率、emp.var.rate 是就業變動率、cons.conf.idx 是消費者信心指數；另有物價指數（cons.price.idx）與就業人數（nr.employed）。
+事後資訊：資料說明指出通話秒數在撥打前未知、且與結果高度相關，建議預測時不使用；campaign 是本次活動的撥打次數，客戶申購後就不再增加。
 -->
 
 ---
@@ -65,12 +123,22 @@ style: |
 ---
 
 ### Customer Relationship Groups
-| 顧客類型 | 特徵 | 建議行銷策略 |
-|---|---|---|
-| 🦋 Butterflies | 高獲利、低忠誠 | 把握短期申辦機會 |
-| 💚 True Friends | 高獲利、高忠誠 | VIP經營、交叉銷售 |
-| 👤 Strangers | 低獲利、低忠誠 | 降低接觸成本 |
-| 🐚 Barnacles | 低獲利、高忠誠 | 自動化服務、提高客戶價值 |
+
+<div class="crg">
+  <div class="axis-y"><span>高</span><span><b>獲利潛力</b><br>職業、教育<br>違約、個貸</span><span>低</span></div>
+  <div class="cell"><b>🦋 Butterflies</b><span class="cond">未曾成交｜管理職、退休、大學學歷</span>把握短期申辦機會</div>
+  <div class="cell"><b>💚 True Friends</b><span class="cond">前次成功｜管理職、退休、大學學歷</span>VIP 經營、交叉銷售</div>
+  <div class="cell"><b>👤 Strangers</b><span class="cond">未曾成交｜藍領、服務業、有個貸</span>降低接觸成本</div>
+  <div class="cell"><b>🐚 Barnacles</b><span class="cond">前次成功｜藍領、服務業、有個貸</span>自動化服務、提高客戶價值</div>
+  <div class="axis-x"><span>低</span><span><b>忠誠度</b>　前次結果、先前接觸次數、距上次聯絡天數</span><span>高</span></div>
+</div>
+
+<!--
+四象限的兩軸是忠誠度（預期關係長短）與獲利潛力，由欄位屬性推得。
+忠誠度：前次結果（poutcome）為 success 代表曾經成交、已有往來關係；先前接觸次數（previous）與距上次聯絡天數（pdays，999 表示從未接觸）表示往來頻率與間隔。「未曾成交」包含從未接觸與曾拒絕。
+獲利潛力：資料沒有存款或收入欄位，以職業、教育反映收入能力，以違約、個貸反映財務負擔。
+每格第二行是對應的欄位條件，第三行是建議行銷策略：Butterflies 把握短期申辦機會；True Friends 以 VIP 經營、交叉銷售；Strangers 降低接觸成本；Barnacles 以自動化服務提高客戶價值。
+-->
 
 ---
 
@@ -83,24 +151,8 @@ style: |
 <!--
 SDGs 是聯合國 2015 年通過的 2030 永續發展議程，共 17 項目標、169 項細項。
 SDG 8：對應 8.2（以技術與創新提高生產力）。
-SDG 10：對應 10.3（消除歧視性做法）。本組以「族群差異比率」檢查名單，結果見「名單族群差異」頁。
+SDG 10：對應 10.3（消除歧視性做法）。期末以「族群差異比率」檢查預測名單。
 SDG 1：對應 1.4（讓貧窮與弱勢者取得金融服務）。資料沒有收入，無法驗證成效，只列為間接關聯。
--->
-
----
-
-### 各年度申購率差異
-
-| 年份 | 2008 | 2009 | 2010 |
-|---|---:|---:|---:|
-| 申購率 | 4.8% | 19.5% | 52.1% |
-
-後續客戶群比較皆以同年度為基準
-
-<!--
-資料沒有年份欄位，依月份回跳切分：2008 年 27,690 筆、2009 年 11,440 筆、2010 年 2,058 筆。
-銀行的名單也逐年改變：前次成功客戶占比從 2008 年 0.1% 升到 2010 年 31.5%。
-月份、景氣指標與通路的差異大多和年份重疊，因此不做因果推論。
 -->
 
 ---
@@ -108,60 +160,13 @@ SDG 1：對應 1.4（讓貧窮與弱勢者取得金融服務）。資料沒有�
 ![bg contain](./img/fishbone_cause.png)
 
 <!--
-魚頭在右寫問題：難以事前判斷哪些客戶值得聯繫。大骨是原因類別，小骨是具體原因；未標數字的項目是資料定義或小組推論。
-樣本特性：2008 年申購率 4.8%、2009 年 19.5%，申購者是少數，只看準確度會高估成效（2010 年已過半，不屬於不平衡）。
-接觸紀錄：通話秒數與本次撥打次數是預測力最強的欄位，但要撥打後才知道，事前無法使用。
-客戶屬性：65 歲以上有 84.5% 是退休族；學生只有約四成未滿 25 歲，屬於部分重疊。2008 年學生只有 193 人。
--->
-
----
-
-### 主要原因
-
-| 原因 | 造成的問題 |
-|---|---|
-| 86.3% 無前次行銷紀錄 | 最強判斷依據僅適用少數 |
-| 缺少存款餘額等財務資料 | 無法評估申購能力與信用 |
-| 申購率隨年度大幅變動 | 固定名單規則容易失準 |
-
-<!--
-三個原因分別對應原因魚骨圖的「關係歷史」「財務資訊」「時間與景氣」。
-關係歷史：86.3% 從未在先前活動被接觸；前次成功者只占 3.3%，但它是同年度內申購率最高的群組。
-財務資訊：沒有存款餘額；違約欄位 20.9% 是 unknown，yes 只有 3 筆，無法用來判斷信用；有無房貸的申購率差異很小（11.6% 對 10.9%）。
-時間與景氣：各年申購率 4.8%–52.1%；同一族群在不同年度差很多，例如學生 2008 年 7.3%、2010 年 52.2%。
--->
-
----
-
-### 客戶關係群組：占比與申購率
-
-以前次行銷結果劃分關係群組
-
-![w:1150](./img/chart_relationship.png)
-
-<!--
-CRG 四象限需要「獲利」與「忠誠」兩個軸；資料沒有獲利或金額欄位，只有關係軸可以觀測。本組以前次行銷結果（poutcome）操作化這個軸。
-各年內排序一致：前次成功最高，曾接觸未成交最低。全期合併時「曾接觸未成交」14.2% 高於「從未接觸」8.8%，與各年相反（辛普森悖論），因為曾接觸的客戶集中在申購率高的 2009、2010 年。
-2008 年前次成功只有 35 人，比例不穩定。
--->
-
----
-
-### 高潛力客戶特徵
-
-| 申購率較高 | 申購率較低 |
-|---|---|
-| 前次成功者 | 藍領 |
-| 學生、退休族 | 服務業 |
-| 25 歲以下、65 歲以上 | 違約紀錄未知 |
-
-2009 年互相控制後仍成立
-
-<!--
-2009 年邏輯斯迴歸，各特徵與前次結果互相控制後的勝算比（95% 信賴區間）：退休 1.46（1.14–1.86）、學生 1.47（1.15–1.87）、65 歲以上 1.72（1.29–2.29）、25 歲以下 1.36（1.07–1.72）、前次成功 5.06；藍領 0.48、服務業 0.55、違約紀錄未知 0.45。
-2008 年：學生 1.50 倍（n=193）、25 歲以下 1.30 倍、退休 1.22 倍、違約未知 0.88 倍；藍領 0.97、服務業 1.00，與平均相同。2008 年沒有 65 歲以上的客戶。
-2010 年各族群接近當年平均（退休 1.05、學生 1.00），差異明顯縮小，原因無法由資料區分。
-全期合併的差距（學生 31.4%、藍領 6.9%）大多來自年份組成，不能直接引用。
+魚頭在右寫問題：難以事前判斷客戶潛力。大骨是原因類別，小骨是具體原因，皆由欄位屬性推得。
+樣本特性：申購（yes）只占 10.9%，全猜「不申購」也有很高的準確度。
+財務資訊：只有違約、房貸、個貸三個是否欄位，沒有存款餘額；違約欄位多為 unknown，無法判斷信用。
+關係歷史：pdays 為 999 表示從未接觸，多數客戶屬於此類；前次成功的客戶很少。
+時間與景氣：欄位有月份與五項景氣指標（就業變動率、物價指數、消費者信心、三個月 Euribor 利率、就業人數）；利率高低會影響定存的吸引力。
+接觸紀錄：通話秒數要掛斷後才知道；本次撥打次數會在客戶申購後停止增加。資料說明也建議預測時不使用通話秒數。
+客戶屬性：不同職業的申購意願不同；退休與高齡、學生與年輕族群部分重疊。
 -->
 
 ---
@@ -169,136 +174,62 @@ CRG 四象限需要「獲利」與「忠誠」兩個軸；資料沒有獲利或�
 ![bg contain](./img/fishbone_strategy.png)
 
 <!--
-魚頭在左寫目標：依申購潛力重排撥打名單。同一位置的大骨，對應原因圖同位置的原因。對策只放本組能以現有資料完成，或有資料佐證的做法。
-關係分群的三層順序（前次成功 > 從未接觸 > 曾拒絕）就是後面「關係分群排序」的定義。
+魚頭在左寫目標：依申購潛力排序撥打名單。同一位置的大骨，對應原因圖同位置的原因。
+模型評估：申購者占少數，以 AUC 與名單前段的申購率評估，不看準確度。
+缺失資訊處理：unknown 視為獨立類別；資料無法判斷信用，改以是否申購為目標。
+關係群組：依忠誠度與獲利潛力分成四群，各群採用對應的行銷策略；也是期末預測模型的比較基準。
+景氣與時間：將景氣指標與月份納入特徵。資料為隨機抽樣、沒有時間順序，模型以分層交叉驗證評估。
+排除洩漏欄位：通話秒數與本次撥打次數要撥打後才知道，不納入模型。
+族群檢查：比較各職業、年齡層的申購者被選入名單的機會，監測族群差異（對應 SDG 10）。
 -->
 
 ---
 
-### 對應對策
+### 五、六何法（5W1H）
 
-| 原因 | 對策 |
-|---|---|
-| 無前次行銷紀錄 | 依關係分群，前次成功者優先 |
-| 缺少財務資料 | 改以申購潛力為判斷目標 |
-| 申購率隨年度變動 | 分年度比較，滾動式時間驗證 |
-
-<!--
-三項對策與上一頁的三個原因一一對應。
-關係分群：前次成功者優先、從未接觸者居中、曾拒絕者排在最後，依據是每一年內的申購率排序。
-申購潛力：資料無法判斷信用（違約 yes 僅 3 筆），所以改以「是否申購」為目標；unknown 設為獨立類別。
-年度變動：所有比較都在同一年度內進行；模型依時間順序滾動重訓與驗證，不用隨機切分。
-其他有資料佐證的發現：同一年內，第 4 通起的每通成交率都低於第 1–3 通（2008 年 1.1% 對 2.0%、2009 年 5.0% 對 10.0%、2010 年 20.4% 對 28.2%），可作為降低重複撥打優先序的依據；上限通數需另行決定。
--->
-
----
-
-### 申購機率預測設計
-
-| 項目 | 設定 |
-|---|---|
-| 預測目標 | 客戶是否申購定存 |
-| 基準模型 | LDA（線性判別分析） |
-| 使用欄位 | 前次行銷結果、客戶屬性、違約與貸款 |
-| 排除欄位 | 通話秒數、本次撥打次數 |
-| 驗證方式 | 依時間順序滾動重訓、向後預測 |
-| 評估指標 | 前 10% 名單申購率、AUC（分年度） |
-
-<!--
-使用欄位：前次結果、前次聯絡間隔與次數、年齡、職業、婚姻、教育、違約、房貸、個貸。月份與總體經濟指標幾乎等同年份，先不放。
-排除欄位：通話秒數要掛斷後才知道；本次撥打次數受結果影響（客戶一申購就不再撥打），兩者都會洩漏答案。
-驗證方式：每 2,000 筆重訓一次，訓練資料取到測試區塊前 3,000 筆為止（擴展視窗）。測試段從第 32,000 筆開始，2009 年 7,130 筆、2010 年 2,058 筆。
-訓練資料約九成來自 2008 年，這是部署時的真實情況（只能用過去資料），也是漂移風險。
-不看準確度：前兩年申購者不到兩成，全猜「不會」也有很高的準確度。
--->
-
----
-
-### 關係分群排序與 LDA 模型表現相當
-
-前 10% 名單申購率：每批 250 筆撥打名單依分數重排
-
-![w:1100](./img/chart_top10.png)
-
-<!--
-做法：在銀行已決定撥打的名單中，每 250 筆依分數重排、取前 10%（25 人），看其中多少人申購；分年度計算。
-隨機挑選等於該年的平均申購率，所以 2010 年本來就高（52.1%）。
-關係分群排序：前次成功 > 從未接觸 > 曾接觸未成交；同層內的順序取隨機抽樣的期望值。
-兩者都比隨機高很多；兩年合併時 LDA 只比關係分群排序高 0.6 個百分點，95% 信賴區間 −1.2 到 +2.4（以批次 bootstrap），包含 0，沒有顯著差異。2010 年只有 9 批，區間不穩定。
-AUC：LDA 在 2009 年 0.667、2010 年 0.659；只用前次結果排序是 0.608、0.680。
-從未接觸客戶：LDA 的 AUC 在 2009 年 0.61、2010 年 0.49；前 10% lift 為 1.12、1.15，排序能力有限。
-分數未經校準：平均預測 20.2%，實際 28.2%，目前只能當排序用。
--->
-
----
-
-### LDA 模型使藍領、服務業申購者較少入選
-
-比率 ＝ 該族群申購者入選率 ÷ 全體申購者入選率
-
-![w:1100](./img/chart_group_gap.png)
-
-<!--
-這個比率只算「真的會申購的人」：1 代表和全體一樣；藍領 0.43 代表會申購的藍領客戶，入選機會不到一般申購者的一半。
-所以不是「學生申購率高、多選學生是對的」：比較的對象已經都是申購者，比率偏離 1 代表模型對某些族群的申購者特別偏好或忽略。
-數字為 2009–2010 測試段（年內批次）。概念取自 equal opportunity，0.8 門檻改編自 4/5 規則。對應 SDG 10。
-兩種排序的前 10% 申購率相當（上一頁），但 LDA 的族群差異大很多。
-關係分群排序接近 1，是因為同層內隨機抽，不是刻意設計的公平；分年度看，2009 年學生為 0.77、2010 年服務業為 0.74（2010 年服務業只有 54 位申購者）。
-LDA 藍領 0.43 的 95% 信賴區間為 0.25–0.65；關係分群排序為 0.77–1.13。
-若先依關係分群、同層內再用 LDA 排序：前 10% 申購率 44.5%，藍領 0.54、服務業 0.51、學生 2.75、退休族 2.17，差異沒有改善。
-拿掉年齡與職業重新訓練：藍領升到 0.75，但退休族降到 0.46、65 歲以上降到 0.38，差異只是換到別的族群。
--->
-
----
-
-### 模型通過檢驗前，維持關係分群排序
-
-<div class="flow">
-  <div class="step"><b>候選模型</b>邏輯斯迴歸<br>決策樹<br>隨機森林</div>
-  <div class="arrow">→</div>
-  <div class="step"><b>準確度檢驗</b>前 10% 申購率<br>優於現行排序</div>
-  <div class="arrow">→</div>
-  <div class="step"><b>族群檢驗</b>族群差異比率<br>不低於 0.8</div>
-  <div class="arrow">→</div>
-  <div class="step"><b>校準上線</b>轉為申購機率<br>分年度監測</div>
+<div class="wh">
+  <div class="k">Who</div><div class="v">葡萄牙銀行與其客戶；使用者為行銷人員，銀行與客戶受益</div>
+  <div class="k">What</div><div class="v">預測客戶是否申購定期存款，依申購潛力排序撥打名單</div>
+  <div class="k">Where</div><div class="v">葡萄牙，銀行的定期存款電話行銷活動</div>
+  <div class="k">When</div><div class="v">利用 2008–2010 年的行銷紀錄，於每次活動前排序名單</div>
+  <div class="k">Why</div><div class="v">降低無效通話成本、提升成交率，並避免名單忽略特定族群</div>
+  <div class="k">How</div><div class="v">依關係群組與客戶屬性分析潛力，並以機器學習模型預測申購機率</div>
 </div>
-<div class="fallback">未通過任一檢驗：維持關係分群排序</div>
 
 <!--
-LDA 基準模型已完成（前兩頁）：準確度與關係分群排序相當，但族群差異較大，所以目前建議以關係分群排序名單。
-候選模型：沿用相同欄位、滾動驗證與評估指標，才能公平比較；邏輯斯迴歸可作為可解釋的對照，決策樹與隨機森林延續先前作業。
-準確度檢驗：「模型減關係分群排序」的前 10% 申購率差異，95% 信賴區間下限須大於 0。重點在從未接觸客戶（占 86.3%），關係分群排序無法區分這群人，是模型最有機會勝出的地方；LDA 在這群人的 AUC 只有 0.61（2009）、0.49（2010）。
-族群檢驗：分年度計算、看信賴區間下限、申購者至少 100 人才判定；門檻 0.8 用於監測與揭露。
-校準：目前分數平均預測 20.2%、實際 28.2%，校準後才能解讀為申購機率；程式已有 sigmoid 校準，需附校準圖確認。
+格式依助教範例：每項以一句話描述整個專案。
+Who：客戶也是受益者，可減少不必要的來電。
+What：在銀行已決定撥打的名單中重排，不是從全體客戶中產生新名單。
+Why：只有 10.9% 的客戶申購，多數通話沒有成果。對應 SDG 8（提升金融服務效率）與 SDG 10（監測名單的族群差異）。
+How：期中以關係群組與客戶屬性分析潛力；期末建立預測模型，須優於依關係群組排序的名單、且族群差異不超過門檻才採用。通話秒數等撥打後才知道的欄位不納入模型。
 -->
 
 ---
 
-### 五、5W1H
+### 結語
 
-| 項目 | 內容 |
-|---|---|
-| Who | 銀行行銷人員 |
-| What | 依申購潛力重排撥打名單 |
-| When | 每次行銷活動前 |
-| Where | 銀行外撥行銷（葡萄牙，2008–2010） |
-| Why | 全期 95.6% 通話未成交，資源有限 |
-| How | 關係分群排序為基準，模型通過檢驗才採用 |
+<div class="goal">研究目的：以<strong>忠誠度</strong>與<strong>獲利潛力</strong>判斷客戶品質，將行銷資源用在合適的客戶</div>
 
-<!--
-Why：全期共 105,754 通，每通成交 4.4%；以客戶次計，88.7% 未申購。
-What：驗證是在銀行已決定撥打的名單中重排，所以定位是重排既有名單，不是從全體客戶中產生新名單。
--->
-
----
-
-### 小結
-
-- 客戶群比較須以同年度為基準
-- 關係歷史為判斷客戶潛力的最強指標
-- 現行模型未顯著優於關係分群排序，且族群差異較大
-- 模型須同時通過準確度與族群差異檢驗
+<div class="data2">
+  <div class="box"><b>資料預期可做到</b>
+    <ul>
+      <li>以前次結果與接觸紀錄衡量忠誠度</li>
+      <li>以職業、教育等欄位推估獲利潛力</li>
+      <li>區分四類客戶，採取對應行銷策略</li>
+    </ul>
+  </div>
+  <div class="box"><b>後續工作</b>
+    <ul>
+      <li>完成資料前處理與特徵工程</li>
+      <li>建立模型，預測各群客戶的申購機率</li>
+      <li>以交叉驗證評估模型與族群差異</li>
+    </ul>
+  </div>
+</div>
 
 <!--
-限制：沒有日期、客戶 ID、收入與金額；資料只包含銀行已選擇聯絡的客戶，未被聯絡者的反應不明（選擇偏誤）；年份、景氣與銀行策略同時變化，無法分開各自的影響。
+扣回研究背景「判斷客戶信用、品質」：資料無法直接判斷信用（違約欄位多為 unknown），所以改以忠誠度與獲利潛力描述客戶品質，並對應到 Customer Relationship Groups 四象限。
+資料預期可做到：忠誠度來自前次結果、先前接觸次數與距上次聯絡天數；獲利潛力來自職業、教育、違約與個貸；兩軸交叉得到四類客戶，各自採取對應的行銷策略。
+後續工作：候選模型為邏輯斯迴歸、決策樹與隨機森林；以 AUC 與名單前段的申購率評估，不看準確度；模型須優於依客戶關係群組排序的名單、且族群差異不超過門檻才採用。
+限制：沒有日期、客戶 ID、收入與金額；資料只包含銀行已選擇聯絡的客戶，未被聯絡者的反應不明（選擇偏誤）；景氣與銀行策略同時變化，無法分開各自的影響。
 -->
