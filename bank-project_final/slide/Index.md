@@ -55,12 +55,12 @@ style: |
 ---
 
 ### 使用資料集
+- Bank Marketing (with social/economic context)
 - 葡萄牙銀行的電話行銷活動資料
 
 ---
 
 ### 資料資訊
-- 資料檔：bank-additional.csv
 - 4,119 筆紀錄，缺失值以 unknown 標記
 - 20 個特徵
   - 名目型 10 個
@@ -77,7 +77,7 @@ bank-additional.csv 是 UCI 從完整資料隨機抽出的 10%，涵蓋 2008/05�
 
 ---
 
-### 欄位意涵與組合指標
+### 重要欄位意涵與組合指標
 
 <div class="fields">
 <ol>
@@ -125,12 +125,12 @@ bank-additional.csv 是 UCI 從完整資料隨機抽出的 10%，涵蓋 2008/05�
 ### Customer Relationship Groups
 
 <div class="crg">
-  <div class="axis-y"><span>高</span><span><b>獲利潛力</b><br>職業、教育<br>違約、個貸</span><span>低</span></div>
-  <div class="cell"><b>🦋 Butterflies</b><span class="cond">未曾成交｜管理職、退休、大學學歷</span>把握短期申辦機會</div>
-  <div class="cell"><b>💚 True Friends</b><span class="cond">前次成功｜管理職、退休、大學學歷</span>VIP 經營、交叉銷售</div>
-  <div class="cell"><b>👤 Strangers</b><span class="cond">未曾成交｜藍領、服務業、有個貸</span>降低接觸成本</div>
-  <div class="cell"><b>🐚 Barnacles</b><span class="cond">前次成功｜藍領、服務業、有個貸</span>自動化服務、提高客戶價值</div>
-  <div class="axis-x"><span>低</span><span><b>忠誠度</b>　前次結果、先前接觸次數、距上次聯絡天數</span><span>高</span></div>
+  <div class="axis-y"><span>高</span><span><b>獲利潛力</b></span><span>低</span></div>
+  <div class="cell"><b>🦋 Butterflies</b>把握短期申辦機會</div>
+  <div class="cell"><b>💚 True Friends</b>VIP 經營、交叉銷售</div>
+  <div class="cell"><b>👤 Strangers</b>降低接觸成本</div>
+  <div class="cell"><b>🐚 Barnacles</b>自動化服務、提高客戶價值</div>
+  <div class="axis-x"><span>低</span><span><b>忠誠度</b></span><span>高</span></div>
 </div>
 
 <!--
@@ -145,15 +145,22 @@ bank-additional.csv 是 UCI 從完整資料隨機抽出的 10%，涵蓋 2008/05�
 ### 三、SDGs
 
 - **SDG 8** 就業與經濟成長：以資料提升金融服務效率
-- **SDG 10** 減少不平等：監測名單的族群差異
-- **SDG 1** 消除貧窮：推廣低風險儲蓄（間接）
 
-<!--
-SDGs 是聯合國 2015 年通過的 2030 永續發展議程，共 17 項目標、169 項細項。
-SDG 8：對應 8.2（以技術與創新提高生產力）。
-SDG 10：對應 10.3（消除歧視性做法）。期末以「族群差異比率」檢查預測名單。
-SDG 1：對應 1.4（讓貧窮與弱勢者取得金融服務）。資料沒有收入，無法驗證成效，只列為間接關聯。
--->
+![bg right fit](./img/more-grow.webp)
+
+---
+
+### 三、SDGs
+- **SDG 10** 減少不平等：監測名單的族群差異
+
+![bg right fit](./img/different.webp)
+
+---
+
+### 三、SDGs
+- **SDG 1** 消除貧窮：推廣低風險儲蓄
+
+![bg right fit](./img/would-you.webp)
 
 ---
 
@@ -206,23 +213,28 @@ How：期中以關係群組與客戶屬性分析潛力；期末建立預測模�
 
 ---
 
-### 結語
+### 下一步
 
 <div class="goal">研究目的：以<strong>忠誠度</strong>與<strong>獲利潛力</strong>判斷客戶品質，將行銷資源用在合適的客戶</div>
 
 <div class="data2">
   <div class="box"><b>資料預期可做到</b>
     <ul>
-      <li>以前次結果與接觸紀錄衡量忠誠度</li>
+      <li>預測客戶有沒有可能辦定存（二元預測）</li>
       <li>以職業、教育等欄位推估獲利潛力</li>
+      <ul>
       <li>區分四類客戶，採取對應行銷策略</li>
+      </ul>
     </ul>
   </div>
   <div class="box"><b>後續工作</b>
     <ul>
-      <li>完成資料前處理與特徵工程</li>
-      <li>建立模型，預測各群客戶的申購機率</li>
-      <li>以交叉驗證評估模型與族群差異</li>
+      <li>建立不同模型比較預測能力</li>
+        <ul>
+          <li>決策樹</li>
+          <li>貝氏分類</li>
+          <li>ANN</li>
+        </ul>
     </ul>
   </div>
 </div>
@@ -233,3 +245,7 @@ How：期中以關係群組與客戶屬性分析潛力；期末建立預測模�
 後續工作：候選模型為邏輯斯迴歸、決策樹與隨機森林；以 AUC 與名單前段的申購率評估，不看準確度；模型須優於依客戶關係群組排序的名單、且族群差異不超過門檻才採用。
 限制：沒有日期、客戶 ID、收入與金額；資料只包含銀行已選擇聯絡的客戶，未被聯絡者的反應不明（選擇偏誤）；景氣與銀行策略同時變化，無法分開各自的影響。
 -->
+
+---
+
+![bg](./img/end.webp)
