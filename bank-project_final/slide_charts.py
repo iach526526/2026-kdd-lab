@@ -1,8 +1,9 @@
 # %% [markdown]
-# # 簡報佐證圖
-# 左：第 k 通電話的成交率（已撥到第 k 通的客戶中，在這一通成交的比例）。
-# 右：同一年內比較手機與市話的成交率。
-# 資料：bank-additional-full.csv；年份由月份回跳切分（資料依日期排序）。
+# # 期末簡報佐證圖：客戶關係群組的申購率（同年比較）
+# 關係群組依 poutcome：從未接觸（nonexistent）、曾接觸未成交（failure）、前次成功（success）。
+# 分年畫（2008–2010）：全期合併會出現辛普森悖論。2008 年前次成功只有 35 人，標註樣本數。
+# 每根長條標申購率與該群在當年的占比。
+# 資料：bank-additional-full.csv；年份由月份回跳切分（資料依日期排序）。輸出到 slide/img/。
 
 # %%
 import matplotlib.pyplot as plt
@@ -18,12 +19,14 @@ plt.rcParams["font.sans-serif"] = [
 ]
 plt.rcParams["axes.unicode_minus"] = False
 
-SURFACE = "#FAFAF7"  # 與簡報底色相同
-TEXT_PRIMARY = "#22323F"
-TEXT_SECONDARY = "#5B6B7B"
-GRID = "#E3E6E8"
-SERIES = ["#2a78d6", "#eb6834"]  # 已通過 dataviz validate_palette（light）
-MAX_CALL = 8
+SURFACE = "#202228"  # 與簡報（uncover invert）底色相同
+TEXT_PRIMARY = "#EDF1F4"
+TEXT_SECONDARY = "#AEB8C2"
+GRID = "#3A3D44"
+BASELINE = "#5A5F68"
+SERIES = "#3987e5"  # 已通過 dataviz validate_palette（dark，surface #202228）
+GROUPS = [("nonexistent", "從未接觸"), ("failure", "曾接觸未成交"), ("success", "前次成功")]
+YEARS = [2008, 2009, 2010]
 
 
 def load_data(path="./bank-additional/bank-additional-full.csv"):
@@ -74,48 +77,102 @@ def style_axis(ax, title, vmax, step, horizontal=False):
         ax.spines[side].set_visible(False)
     baseline = ax.spines["left" if horizontal else "bottom"]
     baseline.set_visible(True)
-    baseline.set_color("#B8C0C8")
+    baseline.set_color(BASELINE)
     ax.tick_params(colors=TEXT_SECONDARY, labelsize=15, length=0)
     ax.set_title(title, loc="left", fontsize=18, color=TEXT_PRIMARY, pad=14)
 
 
 # %%
 data = load_data()
-fig, (left, right) = plt.subplots(1, 2, figsize=(11.2, 4.0), gridspec_kw={"wspace": 0.3})
+rates = data.pivot_table(index="poutcome", columns="year", values="subscribed") * 100
+shares = pd.crosstab(data["poutcome"], data["year"], normalize="columns") * 100  # 各年占比
+counts = pd.crosstab(data["poutcome"], data["year"])
+fig, axes = plt.subplots(1, len(YEARS), figsize=(13.2, 3.9), sharey=True, gridspec_kw={"wspace": 0.12})
 fig.patch.set_facecolor(SURFACE)
+for ax, year in zip(axes, YEARS):
+    style_axis(ax, f"{year} 年", 100, 25, horizontal=True)
+    ax.set_ylim(len(GROUPS) - 0.4, -0.6)
+    ax.set_xticks([0, 25, 50, 75])  # 不標 100%，避免和右圖的 0% 擠在一起
+    for i, (key, _) in enumerate(GROUPS):
+        rate, n = rates.loc[key, year], counts.loc[key, year]
+        rounded_bar(ax, i, rate, 0.42, SERIES, horizontal=True)
+        label = f"{rate:.1f}%" + (f"  n={n}" if n < 100 else "")
+        ax.text(rate + 2, i - 0.13, label, ha="left", va="center", fontsize=14, color=TEXT_PRIMARY)
+        ax.text(rate + 2, i + 0.2, f"占 {shares.loc[key, year]:.1f}%", ha="left", va="center",
+                fontsize=11.5, color=TEXT_SECONDARY)
+axes[0].set_yticks(range(len(GROUPS)), [label for _, label in GROUPS], fontsize=16)
 
-# 左圖：第 k 通的成交率
-calls = np.arange(1, MAX_CALL + 1)
-rates = np.array([
-    ((data.campaign == k) & data.subscribed).sum() / (data.campaign >= k).sum() * 100
-    for k in calls
-])
-style_axis(left, "第 k 通電話的成交率", 7, 2)
-left.set_xlim(0.4, MAX_CALL + 0.6)
-left.set_xticks(calls, [str(k) for k in calls], fontsize=14)
-left.set_xlabel("第幾通", fontsize=15, color=TEXT_SECONDARY, labelpad=8)
-left.axvline(3.5, color="#B8C0C8", linewidth=1)
-left.text(3.62, 6.9, "上限 3 通", fontsize=14, color=TEXT_SECONDARY, va="top")
-for k, rate in zip(calls, rates):
-    rounded_bar(left, k, rate, 0.42, SERIES[0])
-    left.text(k, rate + 0.15, f"{rate:.1f}%", ha="center", va="bottom", fontsize=14, color=TEXT_PRIMARY)
+fig.savefig("slide/img/chart_relationship.png", dpi=200, bbox_inches="tight", facecolor=SURFACE)
+plt.close(fig)
 
-# 右圖：同年比較手機與市話（橫條，數值標在條尾，避免標籤互相重疊）
-years = [2008, 2009, 2010]
-channels = [("cellular", "手機"), ("telephone", "市話")]
-channel_rates = data.pivot_table(index="year", columns="contact", values="subscribed") * 100
-style_axis(right, "同一年內：手機與市話的成交率", 70, 20, horizontal=True)
-right.set_ylim(len(years) - 0.4, -0.75)
-thickness, gap = 0.26, 0.03
-for i, (channel, label) in enumerate(channels):
-    offset = (i - 0.5) * (thickness + gap)
-    for j, year in enumerate(years):
-        rate = channel_rates.loc[year, channel]
-        rounded_bar(right, j + offset, rate, thickness, SERIES[i], horizontal=True)
-        right.text(rate + 1, j + offset, f"{rate:.1f}%", ha="left", va="center", fontsize=14, color=TEXT_PRIMARY)
-    right.barh([0], [0], color=SERIES[i], label=label)  # 只給圖例用
-right.set_yticks(range(len(years)), [f"{y} 年" for y in years], fontsize=14)
-right.legend(loc="upper right", frameon=False, fontsize=14, labelcolor=TEXT_PRIMARY, handlelength=1.0)
 
-fig.savefig("chart_calls_channel.png", dpi=200, bbox_inches="tight", facecolor=SURFACE)
+# %% [markdown]
+# ## 前 10% 名單申購率與族群差異比率（期末簡報 slide/final_prediction.md）
+# 數字來自 Lun/run_experiments.py 的 LDA 滾動預測（測試段第 32,000 筆起），
+# 每年內每 250 筆依分數重排、取前 10%；關係分群排序同層內取隨機抽樣的期望值。
+# 重算程式：scratchpad 的 check1–3.py 與教授審查腳本 12_round2_peryear.py。
+
+# %%
+RULE_COLOR = SERIES        # 關係分群排序：類別色 1（藍）
+MODEL_COLOR = "#d95926"    # LDA 模型：類別色 2（橘），與藍色一起通過 validate_palette（dark）
+RANDOM_COLOR = "#6B717B"   # 隨機挑選：中性灰，當作背景基準
+
+TOP10 = {  # 年份: (隨機挑選, 關係分群排序, LDA 模型)
+    2009: (21.3, 34.0, 34.5),
+    2010: (52.1, 77.0, 78.2),
+}
+ROWS = [("隨機挑選", RANDOM_COLOR), ("關係分群排序", RULE_COLOR), ("LDA 模型", MODEL_COLOR)]
+
+fig, axes = plt.subplots(1, 2, figsize=(11.2, 3.3), sharey=True, gridspec_kw={"wspace": 0.12})
+fig.patch.set_facecolor(SURFACE)
+for ax, (year, values) in zip(axes, TOP10.items()):
+    style_axis(ax, f"{year} 年", 100, 25, horizontal=True)
+    ax.set_ylim(len(ROWS) - 0.4, -0.6)
+    ax.set_xticks([0, 25, 50, 75])
+    for i, ((_, color), value) in enumerate(zip(ROWS, values)):
+        rounded_bar(ax, i, value, 0.5, color, horizontal=True)
+        ax.text(value + 2, i, f"{value:.1f}%", ha="left", va="center", fontsize=15, color=TEXT_PRIMARY)
+axes[0].set_yticks(range(len(ROWS)), [name for name, _ in ROWS], fontsize=16)
+fig.savefig("slide/img/chart_top10.png", dpi=200, bbox_inches="tight", facecolor=SURFACE)
+plt.close(fig)
+
+# %%
+GAP = [  # 族群, 關係分群排序, LDA 模型（2009–2010 測試段，年內批次）
+    ("藍領", 0.94, 0.43),
+    ("服務業", 0.98, 0.47),
+    ("退休族", 0.97, 2.20),
+    ("學生", 0.97, 2.83),
+]
+fig, ax = plt.subplots(figsize=(11.2, 3.9))
+fig.patch.set_facecolor(SURFACE)
+ax.set_facecolor(SURFACE)
+ax.set_xscale("log")
+ax.set_xlim(0.25, 4)
+ax.set_ylim(len(GAP) - 0.4, -0.9)
+ticks = [0.25, 0.5, 1, 2, 4]
+ax.set_xticks(ticks, [f"{t:g}" for t in ticks])
+ax.xaxis.set_minor_locator(plt.NullLocator())
+ax.grid(axis="x", color=GRID, linewidth=0.8)
+ax.set_axisbelow(True)
+for side in ["top", "right", "left", "bottom"]:
+    ax.spines[side].set_visible(False)
+ax.tick_params(colors=TEXT_SECONDARY, labelsize=15, length=0)
+ax.axvspan(0.25, 0.8, color="#2A2D35", zorder=0)
+ax.axvline(0.8, color=BASELINE, linewidth=1.5, linestyle=(0, (4, 3)), zorder=1)
+ax.axvline(1, color=TEXT_SECONDARY, linewidth=1.5, zorder=1)
+ax.text(0.79, -0.72, "門檻 0.8", ha="right", va="center", fontsize=13, color=TEXT_SECONDARY)
+ax.text(1.03, -0.72, "與全體相同", ha="left", va="center", fontsize=13, color=TEXT_SECONDARY)
+for i, (_, rule, model) in enumerate(GAP):
+    ax.plot([rule, model], [i, i], color=BASELINE, linewidth=2, zorder=2)
+    ax.scatter(rule, i, s=150, color=RULE_COLOR, edgecolor=SURFACE, linewidth=2, zorder=3)
+    ax.scatter(model, i, s=150, color=MODEL_COLOR, edgecolor=SURFACE, linewidth=2, zorder=3)
+    offset = 0.93 if model < rule else 1.08
+    ax.text(model * offset, i, f"{model:.2f}", ha="right" if model < rule else "left", va="center",
+            fontsize=15, color=TEXT_PRIMARY)
+ax.set_yticks(range(len(GAP)), [name for name, _, _ in GAP], fontsize=16, color=TEXT_PRIMARY)
+legend = [plt.Line2D([], [], marker="o", linestyle="", markersize=11, color=c, label=l)
+          for l, c in [("關係分群排序", RULE_COLOR), ("LDA 模型", MODEL_COLOR)]]
+ax.legend(handles=legend, loc="lower right", bbox_to_anchor=(1, 1.0), ncol=2, frameon=False,
+          fontsize=14, labelcolor=TEXT_PRIMARY, handletextpad=0.3, columnspacing=1.4)
+fig.savefig("slide/img/chart_group_gap.png", dpi=200, bbox_inches="tight", facecolor=SURFACE)
 plt.close(fig)
