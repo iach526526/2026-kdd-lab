@@ -1,13 +1,12 @@
 # %% [markdown]
 # # Random Forest Classification
 #
-# Compare a two-feature Random Forest with a PCA + Random Forest model.
+# Compare a full one-hot Random Forest with a PCA 2D Random Forest model.
 
 # %%
 """Imports and configuration."""
 
 from pathlib import Path
-from itertools import combinations
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -19,9 +18,7 @@ from sklearn import decomposition, ensemble, metrics, model_selection, preproces
 DATA_FILE = Path(__file__).with_name("bank.csv") if "__file__" in globals() else Path("bank.csv")
 RANDOM_STATE = 42
 TEST_SIZE = 0.4
-SEARCH_ESTIMATORS = 10
 FINAL_ESTIMATORS = 100
-FEATURE_SCORES_FILE = "feature_pair_scores.csv"
 
 
 # %% [markdown]
@@ -58,52 +55,9 @@ def encode_features(bank):
 # ## Model Training
 
 # %%
-def find_best_feature_pair(encoded_features, train_indices, y_train):
-    """Find the encoded feature pair with the best validation-set AUC."""
-    feature_columns = encoded_features.columns
-    feature_scores = []
-    search_train, search_validation = model_selection.train_test_split(
-        np.arange(len(train_indices)),
-        test_size=0.25,
-        random_state=RANDOM_STATE,
-        stratify=y_train,
-    )
-    search_features = encoded_features.iloc[train_indices]
-    search_y = y_train.reset_index(drop=True)
-
-    for feature_pair in combinations(feature_columns, 2):
-        model = ensemble.RandomForestClassifier(
-            n_estimators=SEARCH_ESTIMATORS,
-            random_state=RANDOM_STATE,
-        )
-        model.fit(
-            search_features.iloc[search_train][list(feature_pair)],
-            search_y.iloc[search_train],
-        )
-        probability = model.predict_proba(
-            search_features.iloc[search_validation][list(feature_pair)]
-        )[:, 1]
-        score = metrics.roc_auc_score(search_y.iloc[search_validation], probability)
-        feature_scores.append((feature_pair, score))
-
-    feature_scores.sort(key=lambda result: result[1], reverse=True)
-    scores_table = pd.DataFrame(
-        [
-            {"feature_1": pair[0], "feature_2": pair[1], "validation_auc": score}
-            for pair, score in feature_scores
-        ]
-    )
-    scores_table.to_csv(FEATURE_SCORES_FILE, index=False)
-    print(f"Feature-pair validation results saved to {FEATURE_SCORES_FILE}")
-    print("Top 20 feature pairs:")
-    for feature_pair, score in feature_scores[:20]:
-        print(f"{feature_pair}: AUC={score:.3f}")
-    return feature_scores[0][0]
-
-
-def train_raw_model(encoded_features, feature_pair, train_indices, test_indices, y_train):
-    """Train a Random Forest using the selected two encoded features."""
-    features = encoded_features[list(feature_pair)].to_numpy()
+def train_full_model(encoded_features, train_indices, test_indices, y_train):
+    """Train a Random Forest using every one-hot encoded feature."""
+    features = encoded_features.to_numpy()
     model = ensemble.RandomForestClassifier(
         n_estimators=FINAL_ESTIMATORS,
         n_jobs=-1,
@@ -159,15 +113,10 @@ def plot_decision_region(ax, classifier, x, y, title, x_label, y_label):
 
 
 def plot_decision_regions(models, y_test, output_file):
-    """Save the 2D decision regions for all supplied models."""
-    figure, axes = plt.subplots(1, 2, figsize=(14, 5), constrained_layout=True)
+    """Save the 2D decision region for the PCA model."""
+    figure, axis = plt.subplots(figsize=(7, 5), constrained_layout=True)
     plot_decision_region(
-        axes[0], models["raw"]["model"], models["raw"]["features"], y_test.to_numpy(),
-        f"Random Forest: {models['raw']['label']}",
-        models["raw"]["feature_pair"][0], models["raw"]["feature_pair"][1]
-    )
-    plot_decision_region(
-        axes[1], models["pca"]["model"], models["pca"]["features"], y_test.to_numpy(),
+        axis, models["pca"]["model"], models["pca"]["features"], y_test.to_numpy(),
         "PCA + Random Forest", "PCA component 1", "PCA component 2"
     )
     figure.savefig(output_file, dpi=150)
@@ -217,22 +166,20 @@ def main():
     bank, y = load_data(DATA_FILE)
     train_indices, test_indices, y_train, y_test = split_data(bank, y)
     encoded_features = encode_features(bank)
-    best_pair = find_best_feature_pair(encoded_features, train_indices, y_train)
-    raw_model, raw_test = train_raw_model(
-        encoded_features, best_pair, train_indices, test_indices, y_train
+    full_model, full_test = train_full_model(
+        encoded_features, train_indices, test_indices, y_train
     )
     pca_model, pca_test = train_pca_model(
         encoded_features, train_indices, test_indices, y_train
     )
 
     models = {
-        "raw": {
-            "label": " + ".join(best_pair),
-            "model": raw_model,
-            "features": raw_test,
-            "feature_pair": best_pair,
+        "full": {
+            "label": "All one-hot features",
+            "model": full_model,
+            "features": full_test,
         },
-        "pca": {"label": "PCA", "model": pca_model, "features": pca_test},
+        "pca": {"label": "PCA 2D", "model": pca_model, "features": pca_test},
     }
     plot_decision_regions(models, y_test, "decision_regions.png")
     auc_scores = plot_roc_curves(models, y_test, "roc_comparison.png")
