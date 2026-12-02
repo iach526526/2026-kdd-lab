@@ -9,6 +9,7 @@ matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 import pandas as pd
+from matplotlib import font_manager
 
 
 TIMESTAMP_COL = "時間戳記"
@@ -37,6 +38,12 @@ ORDERED_COLUMNS = {
     Q10_COL: ["從不", "很少發生", "偶爾發生", "經常發生"],
     Q11_COL: ["1", "2", "3", "4", "5"],
 }
+
+CJK_FONT_PATHS = [
+    Path("/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc"),
+    Path("/usr/local/share/fonts/4/400.ttf"),
+    Path.home() / ".local/share/fonts/t/TW_Kai_98_1.ttf",
+]
 
 
 def split_options(answer: str) -> list[str]:
@@ -135,14 +142,17 @@ def build_codebook(clean_data: pd.DataFrame, long_data: pd.DataFrame) -> pd.Data
 
 
 def configure_plot() -> None:
-    plt.rcParams["font.sans-serif"] = [
-        "Noto Sans CJK TC",
-        "Noto Sans CJK SC",
-        "Microsoft JhengHei",
-        "Arial Unicode MS",
-        "DejaVu Sans",
-    ]
-    plt.rcParams["axes.unicode_minus"] = False
+    for font_path in CJK_FONT_PATHS:
+        if font_path.exists():
+            font_manager.fontManager.addfont(str(font_path))
+            font_name = font_manager.FontProperties(fname=str(font_path)).get_name()
+            plt.rcParams["font.family"] = font_name
+            plt.rcParams["font.sans-serif"] = [font_name]
+            plt.rcParams["axes.unicode_minus"] = False
+            return
+    raise FileNotFoundError(
+        "找不到中文字型，請安裝 Noto Sans CJK TC 或修改 CJK_FONT_PATHS。"
+    )
 
 
 def save_bar_chart(
