@@ -147,18 +147,20 @@ def save_strength_chart(rules: pd.DataFrame, output_path: Path, image_path: Path
     if report.empty:
         return
 
-    labels = (report["人物特徵組合"] + " → " + report["困擾"]).iloc[::-1]
-    values = report["關聯強度_lift"].iloc[::-1]
-    fig, ax = plt.subplots(figsize=(13, max(6, len(labels) * 0.42)))
-    bars = ax.barh(labels, values, color="#537895")
+    chart = report.head(5)
+    labels = (chart["人物特徵組合"] + " → " + chart["困擾"]).iloc[::-1]
+    values = chart["關聯強度_lift"].iloc[::-1]
+    fig, ax = plt.subplots(figsize=(14, max(6, len(labels) * 0.7)))
+    bars = ax.barh(labels, values, color="#E65E07")
     ax.axvline(1, color="black", linestyle="--", linewidth=1, label="Lift = 1（無關聯）")
-    ax.set_xlabel("Lift（男女比加權關聯強度）")
-    ax.set_title("男女比加權：人物特徵與揪團困擾")
-    ax.tick_params(axis="y", labelsize=9)
+    ax.set_xlabel("Lift（男女比加權關聯強度）", fontsize=15)
+    ax.set_title("男女比加權：人物特徵與揪團困擾", fontsize=17)
+    ax.tick_params(axis="y", labelsize=13)
+    ax.tick_params(axis="x", labelsize=12)
     ax.grid(axis="x", alpha=0.25)
     ax.set_axisbelow(True)
     for bar, value in zip(bars, values):
-        ax.text(value + 0.02, bar.get_y() + bar.get_height() / 2, f"{value:.2f}", va="center", fontsize=9)
+        ax.text(value + 0.02, bar.get_y() + bar.get_height() / 2, f"{value:.2f}", va="center", fontsize=13)
     ax.legend(loc="lower right")
     fig.tight_layout()
     fig.savefig(image_path, dpi=160)

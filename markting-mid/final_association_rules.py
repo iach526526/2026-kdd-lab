@@ -31,6 +31,7 @@ MULTI_SELECT_COLUMNS = {
 }
 
 CJK_FONT_PATHS = [
+    Path.home() / "Library/Fonts/300.ttf",  # 本機 Noto Sans TC
     Path("/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc"),
     Path("/usr/local/share/fonts/4/400.ttf"),
     Path.home() / ".local/share/fonts/t/TW_Kai_98_1.ttf",
@@ -164,7 +165,7 @@ def save_strength_chart(rules: pd.DataFrame, output_path: Path, image_path: Path
     labels = (report["人物特徵組合"] + " → " + report["困擾"]).iloc[::-1]
     values = report["關聯強度_lift"].iloc[::-1]
     fig, ax = plt.subplots(figsize=(13, max(6, len(labels) * 0.42)))
-    bars = ax.barh(labels, values, color="#d97941")
+    bars = ax.barh(labels, values, color="#E65E07")
     ax.axvline(1, color="black", linestyle="--", linewidth=1, label="Lift = 1（無關聯）")
     ax.set_xlabel("Lift（關聯強度）")
     ax.set_title("人物特徵與揪團困擾的關聯強度")

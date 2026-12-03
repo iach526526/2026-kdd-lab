@@ -40,6 +40,7 @@ ORDERED_COLUMNS = {
 }
 
 CJK_FONT_PATHS = [
+    Path.home() / "Library/Fonts/300.ttf",  # 本機 Noto Sans TC
     Path("/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc"),
     Path("/usr/local/share/fonts/4/400.ttf"),
     Path.home() / ".local/share/fonts/t/TW_Kai_98_1.ttf",
@@ -160,12 +161,13 @@ def save_bar_chart(
     title: str,
     filename: Path,
     xlabel: str = "回答人數",
+    color: str = "#3973ac",
 ) -> None:
     """輸出有序或已排序的單題長條圖。"""
     counts = counts[counts > 0]
     figure_height = max(4.5, len(counts) * 0.48)
     fig, ax = plt.subplots(figsize=(11, figure_height))
-    bars = ax.barh(counts.index.astype(str), counts.values, color="#3973ac")
+    bars = ax.barh(counts.index.astype(str), counts.values, color=color)
     ax.invert_yaxis()
     ax.set_title(title, fontsize=18, pad=14)
     ax.set_xlabel(xlabel, fontsize=12)
@@ -227,15 +229,15 @@ def analyze(input_path: Path, output_dir: Path) -> None:
     codebook.to_csv(output_dir / "category_codebook.csv", index=False, encoding="utf-8-sig")
 
     q5_counts = clean_data[Q5_COL].value_counts().reindex(ORDERED_COLUMNS[Q5_COL], fill_value=0)
-    save_bar_chart(q5_counts, "Q5 臨時／彈性約朋友頻率", output_dir / "q5_frequency.png")
+    save_bar_chart(q5_counts, "Q5 臨時／彈性約朋友頻率", output_dir / "q5_frequency.png", color="#b4896b")
 
-    for question, column, title, filename in [
-        ("Q6", Q6_COL, "Q6 通常參加的活動類型（複選）", "q6_activity_types.png"),
-        ("Q8", Q8_COL, "Q8 最常使用的約團方式（複選）", "q8_meeting_methods.png"),
-        ("Q12", Q12_COL, "Q12 現行揪團方式遇到的問題（複選）", "q12_current_problems.png"),
+    for question, column, title, filename, color in [
+        ("Q6", Q6_COL, "Q6 通常參加的活動類型（複選）", "q6_activity_types.png", "#3973ac"),
+        ("Q8", Q8_COL, "Q8 最常使用的約團方式（複選）", "q8_meeting_methods.png", "#E65E07"),
+        ("Q12", Q12_COL, "Q12 現行揪團方式遇到的問題（複選）", "q12_current_problems.png", "#3973ac"),
     ]:
         counts = long_data.loc[long_data["question"] == question, "option"].value_counts()
-        save_bar_chart(counts.sort_values(), title, output_dir / filename)
+        save_bar_chart(counts.sort_values(), title, output_dir / filename, color=color)
 
     save_q7_by_q5_chart(clean_data, output_dir / "q5_by_q7.png")
 
