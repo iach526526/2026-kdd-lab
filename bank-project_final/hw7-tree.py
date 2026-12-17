@@ -2,12 +2,12 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import OrdinalEncoder, LabelEncoder
 from sklearn.tree import DecisionTreeClassifier, plot_tree, export_text
-from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, roc_auc_score
 import matplotlib.pyplot as plt
 
 # 1. 讀取資料
 MAIN_PATH = "./bank-additional/"
-DATA_FILE = "bank-additional.csv"
+DATA_FILE = "bank-additional-full.csv"  # 完整資料集
 RANDOM_STATE = 42
 MAX_DEPTH = 2  # 調整決策樹層數，最後發現兩層就很足夠
 # %%
@@ -53,6 +53,10 @@ print(classification_report(y_test, y_test_pred, target_names=["no", "yes"]))
 print("\nConfusion Matrix（測試集）：")
 print(confusion_matrix(y_test, y_test_pred))
 
+# ROC-AUC（用 predict_proba 的正向機率）
+print(f"\nROC-AUC（訓練集）：{roc_auc_score(y_train, clf.predict_proba(X_train)[:, 1]):.4f}")
+print(f"ROC-AUC（測試集）：{roc_auc_score(y_test, clf.predict_proba(X_test)[:, 1]):.4f}")
+
 # %%
 # 特徵重要性
 importances = pd.Series(clf.feature_importances_, index=X.columns).sort_values(
@@ -76,10 +80,10 @@ plot_tree(
     class_names=["no", "yes"],
     filled=True,
     rounded=True,
-    fontsize=12,
+    fontsize=20,
     max_depth=MAX_DEPTH,
 )
-plt.title(f"Decision Tree for Bank Marketing (Depth = {MAX_DEPTH})")
+plt.title(f"Decision Tree for Bank Marketing (Depth = {MAX_DEPTH})", fontsize=24)
 plt.tight_layout()
 plt.savefig(f"decision_tree_depth{MAX_DEPTH}.png", dpi=200)
 plt.show()
