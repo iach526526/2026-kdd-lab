@@ -3,7 +3,10 @@
 cd "$(dirname "$0")/src" || exit 1
 for tex in *.tex; do
   name="${tex%.tex}"
-  pdflatex -interaction=nonstopmode -halt-on-error "$tex" >/dev/null || { echo "LaTeX failed: $name"; exit 1; }
+  # 含中文（fontspec）的檔案用 xelatex，其餘維持 pdflatex
+  engine=pdflatex
+  grep -q fontspec "$tex" && engine=xelatex
+  $engine -interaction=nonstopmode -halt-on-error "$tex" >/dev/null || { echo "LaTeX failed: $name"; exit 1; }
   pdftoppm -png -r 300 -singlefile "$name.pdf" "$name"
   magick "$name.png" -trim +repage -bordercolor white -border 20 "../$name.png"
   echo "ok: $name.png"

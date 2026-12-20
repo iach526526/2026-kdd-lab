@@ -1,9 +1,15 @@
 \documentclass[12pt]{article}
 \usepackage{amsmath}
+% shortcut: 系統 TeX Live 沒裝 CJK/ctex，中文改走 xelatex + fontspec + macOS 內建字型
+\usepackage{fontspec}
+\setmainfont{Songti TC}
 \usepackage[margin=2pt,paperwidth=20in,paperheight=3in]{geometry}
 \pagestyle{empty}
 \begin{document}
 \begin{center}
-$U_1=849{,}000\times 3\%=25{,}470,\qquad M_1=25{,}470\times 30\%=7{,}641$
+$\text{初始受眾觸及}=849{,}000\times3\%=25{,}470,
+\qquad
+\text{付費會員轉化人數}
+=\lfloor25{,}470\times1\%\rfloor=254$
 \end{center}
 \end{document}
